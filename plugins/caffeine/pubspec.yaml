@@ -6,16 +6,18 @@ environment:
   sdk: ^3.13.0
   flutter: 3.50.3
 dependencies:
-  # Supplied by Denial: dart_shell's dependency_overrides in the shell build,
-  # pubspec_overrides.yaml for local tests (README.md).
+  # Supplied by Denial: Plugin Manager or the Nix shell build supplies the
+  # installed pair; for local checks, pubspec_overrides.yaml (git-ignored,
+  # written by tools/denial-sdk).
   denial_sdk: '0.0.0'
   denial_flutter_sdk: '0.0.0'
-  # Both already in dart_shell/pubspec.lock at these versions, so the offline
-  # shell build needs no new hosted package.
+  # All three are in Denial's dart_shell/pubspec.lock at these versions, so the
+  # offline Nix shell build needs no new hosted package.
   dbus: ^0.7.14
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.2
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:

@@ -2,9 +2,9 @@ import 'package:caffeine/caffeine.dart';
 import 'package:caffeine/src/caffeine_controller.dart';
 import 'package:denial_flutter_sdk/dashboard.dart';
 import 'package:denial_flutter_sdk/localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'private_bus.dart';
 
