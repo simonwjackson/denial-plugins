@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:dbus/dbus.dart';
+import 'package:denial_flutter_sdk/settings.dart';
+import 'package:denial_flutter_sdk/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'options.dart';
 import 'screen_saver.dart';
 
 /// Whether Caffeine keeps the screen on.
@@ -46,6 +49,16 @@ final caffeineBusProvider = Provider<DBusClient Function()>(
   (ref) => DBusClient.session,
 );
 
+/// Whether the session is locked.
+///
+/// Denial gives plugins no event for the screen going dark, so Caffeine
+/// takes the lock as its screen-off signal. On a phone the lock follows the
+/// power key after the screen-off lock delay; it also comes from a lock the
+/// user asks for with the screen on.
+final caffeineLockedProvider = Provider<bool>(
+  (ref) => ref.watch(shellControllerProvider.select((shell) => shell.locked)),
+);
+
 /// Caffeine's state for the life of the shell. It persists nothing: a new
 /// shell starts [CaffeineOff], and disposing this one lets go of the inhibit.
 final caffeineProvider = NotifierProvider<CaffeineController, Caffeine>(
@@ -60,10 +73,34 @@ final class CaffeineController extends Notifier<Caffeine> {
   /// call on it fails.
   ScreenSaver? _screenSaver;
 
+  /// The session locked while the inhibit was being asked for.
+  bool _offWhenStarted = false;
+
   @override
   Caffeine build() {
     ref.onDispose(_leaveBus);
+    // On the container, not ref.listen: Riverpod pauses a provider's own
+    // subscriptions while nothing listens to it, which is whenever the
+    // quick-settings shade is closed.
+    final lock = ref.container.listen(caffeineLockedProvider, (was, locked) {
+      if (locked && was != true) _screenWentOff();
+    });
+    ref.onDispose(lock.close);
     return const CaffeineOff();
+  }
+
+  /// With [offWithScreen] on, turns Caffeine off. The option is read now, so
+  /// a change in Settings counts from the next screen-off.
+  void _screenWentOff() {
+    if (!offWithScreen.read(ref.read(shellSettingsProvider))) return;
+    switch (state) {
+      case CaffeineOn(:final cookie):
+        unawaited(_stop(cookie));
+      case CaffeineStarting():
+        _offWhenStarted = true;
+      case CaffeineOff() || CaffeineStopping() || CaffeineFailed():
+        break;
+    }
   }
 
   /// Turns Caffeine on when off or failed, off when on. A tap while a
@@ -76,13 +113,19 @@ final class CaffeineController extends Notifier<Caffeine> {
 
   Future<void> _start() async {
     state = const CaffeineStarting();
+    _offWhenStarted = false;
     try {
       final screenSaver = _screenSaver ??= ScreenSaver(
         ref.read(caffeineBusProvider)(),
       );
       final cookie = await screenSaver.inhibit(application, reason);
       // After a dispose the connection is closed, and the cookie with it.
-      if (ref.mounted) state = CaffeineOn(cookie);
+      if (!ref.mounted) return;
+      state = CaffeineOn(cookie);
+      if (_offWhenStarted) {
+        _offWhenStarted = false;
+        await _stop(cookie);
+      }
     } on Object catch (error) {
       debugPrint('Caffeine: Inhibit failed: $error');
       _leaveBus();

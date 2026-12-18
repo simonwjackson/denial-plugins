@@ -1,5 +1,5 @@
 name: caffeine
-description: A quick-settings tile that keeps the display awake while it is on.
+description: A quick-settings tile that keeps the display awake while it is on, and turns off with the screen.
 publish_to: none
 version: 0.0.0
 environment:
@@ -28,4 +28,6 @@ denial_plugin:
   name: Caffeine
   provides:
     - contract: package:denial_flutter_sdk/dashboard.dart#ShellQuickTile
+      count: 1
+    - contract: package:denial_flutter_sdk/plugin_settings.dart#ShellSettingsPage
       count: 1

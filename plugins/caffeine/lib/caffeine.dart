@@ -6,12 +6,14 @@ import 'dart:async';
 
 import 'package:denial_flutter_sdk/dashboard.dart';
 import 'package:denial_flutter_sdk/localization.dart';
+import 'package:denial_flutter_sdk/plugin_settings.dart';
 import 'package:denial_sdk/composition.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/caffeine_controller.dart';
+import 'src/options.dart';
 
 /// While on, the tile holds an `org.freedesktop.ScreenSaver` inhibit, so the
 /// display does not turn off, lock or suspend when idle.
@@ -44,4 +46,27 @@ final class CaffeineTile implements ShellQuickTile {
   void activate(WidgetRef ref) {
     unawaited(ref.read(caffeineProvider.notifier).toggle());
   }
+}
+
+/// Caffeine's page in Settings > Plugins.
+@Provides(ShellSettingsPage)
+final class CaffeineSettings implements ShellSettingsPage {
+  const CaffeineSettings();
+
+  @override
+  String get id => 'caffeine.settings';
+
+  @override
+  String title(BuildContext context) => 'Caffeine';
+
+  @override
+  List<SettingsRow> rows(BuildContext context) => const [
+    SettingsRow(
+      offWithScreen,
+      label: 'Turn off when the screen turns off',
+      description:
+          'Caffeine turns off when the phone locks. After the power key, '
+          'that is when the screen-off lock delay ends.',
+    ),
+  ];
 }

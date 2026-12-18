@@ -1,5 +1,5 @@
 import 'package:caffeine/caffeine.dart';
-import 'package:caffeine/src/caffeine_controller.dart';
+import 'package:caffeine/src/options.dart';
 import 'package:denial_flutter_sdk/dashboard.dart';
 import 'package:denial_flutter_sdk/localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'private_bus.dart';
+import 'shell_fakes.dart';
 
 /// Hosts a quick tile as the reference desktop's shade does: it shows what
 /// [ShellQuickTile.watch] returns and a tap calls [ShellQuickTile.activate].
@@ -52,9 +53,7 @@ void main() {
 
     // The test owns the container, so the shell's teardown below runs in
     // real time: closing a bus connection is socket work.
-    final container = ProviderContainer(
-      overrides: [caffeineBusProvider.overrideWithValue(bus.connect)],
-    );
+    final container = ProviderContainer(overrides: shellOverrides(bus));
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -91,5 +90,24 @@ void main() {
       await service.close();
       await bus.close();
     });
+  });
+
+  testWidgets('Settings lists the offWithScreen switch', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      Builder(
+        builder: (built) {
+          context = built;
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    const page = CaffeineSettings();
+
+    expect(page.id, 'caffeine.settings');
+    expect(page.title(context), 'Caffeine');
+    final [row] = page.rows(context);
+    expect(row.option, same(offWithScreen));
+    expect(row.label, 'Turn off when the screen turns off');
   });
 }

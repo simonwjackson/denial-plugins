@@ -41,6 +41,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | | |
 | --- | --- |
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
+| 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
 
 ## Docs
 

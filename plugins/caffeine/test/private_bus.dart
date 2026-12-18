@@ -36,11 +36,13 @@ final class PrivateBus {
 /// tests check that the client left instead.
 final class RecordingScreenSaver extends DBusObject {
   /// With [uninhibitFails], every `UnInhibit` answers an error and returns
-  /// nothing.
-  RecordingScreenSaver({this.uninhibitFails = false})
+  /// nothing. With [inhibitAnswer], `Inhibit` answers only once it
+  /// completes.
+  RecordingScreenSaver({this.uninhibitFails = false, this.inhibitAnswer})
     : super(DBusObjectPath('/org/freedesktop/ScreenSaver'));
 
   final bool uninhibitFails;
+  final Future<void>? inhibitAnswer;
 
   static const name = 'org.freedesktop.ScreenSaver';
 
@@ -65,6 +67,7 @@ final class RecordingScreenSaver extends DBusObject {
     final sender = methodCall.sender ?? '';
     switch (methodCall.name) {
       case 'Inhibit':
+        await inhibitAnswer;
         final [application, reason] = methodCall.values;
         calls.add('Inhibit(${application.asString()}, ${reason.asString()})');
         held[++_lastCookie] = sender;

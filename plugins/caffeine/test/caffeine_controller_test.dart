@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'private_bus.dart';
+import 'shell_fakes.dart';
 
 void main() {
   late PrivateBus bus;
@@ -20,9 +21,7 @@ void main() {
   });
 
   ProviderContainer shell() {
-    final container = ProviderContainer(
-      overrides: [caffeineBusProvider.overrideWithValue(bus.connect)],
-    );
+    final container = ProviderContainer(overrides: shellOverrides(bus));
     addTearDown(container.dispose);
     return container;
   }
@@ -89,9 +88,7 @@ void main() {
     final screenSaver = RecordingScreenSaver();
     final service = await screenSaver.serve(bus);
     addTearDown(service.close);
-    final container = ProviderContainer(
-      overrides: [caffeineBusProvider.overrideWithValue(bus.connect)],
-    );
+    final container = ProviderContainer(overrides: shellOverrides(bus));
     await container.read(caffeineProvider.notifier).toggle();
     final client = screenSaver.held.values.single;
 
@@ -119,9 +116,7 @@ void main() {
     final screenSaver = RecordingScreenSaver();
     final service = await screenSaver.serve(bus);
     addTearDown(service.close);
-    final before = ProviderContainer(
-      overrides: [caffeineBusProvider.overrideWithValue(bus.connect)],
-    );
+    final before = ProviderContainer(overrides: shellOverrides(bus));
     await before.read(caffeineProvider.notifier).toggle();
     before.dispose();
 

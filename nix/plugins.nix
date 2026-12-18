@@ -8,5 +8,6 @@
 {
   caffeine = {
     quickTiles = [ "CaffeineTile()" ];
+    settingsPages = [ "CaffeineSettings()" ];
   };
 }
