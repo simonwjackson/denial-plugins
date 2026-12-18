@@ -1,0 +1,57 @@
+<p align="center">
+  <img src=".github/logo.svg" alt="" width="72">
+</p>
+
+<h1 align="center">denial-plugins</h1>
+
+<p align="center">Simon's plugins for the Denial desktop.</p>
+
+<p align="center">
+  <a href="https://github.com/simonwjackson/denial-plugins/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/simonwjackson/denial-plugins/check.yml?branch=main&label=check" alt="check"></a>
+  <img src="https://img.shields.io/badge/Denial-0.7.4-444" alt="Denial 0.7.4">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-444" alt="MIT"></a>
+</p>
+
+---
+
+A collection of plugins for [Denial](https://github.com/denialwm/denial).
+Each one is its own Dart package under `plugins/`, and you install each one
+on its own: with Denial's Plugin Manager, or compiled into a Nix-built
+Denial shell through this flake.
+
+## Use
+
+```sh
+denial-plugins --path plugins/caffeine add https://github.com/simonwjackson/denial-plugins.git
+denial-plugins apply
+```
+
+With Nix, for a shell that takes `localPlugins`:
+
+```nix
+inputs.denial-plugins.url = "github:simonwjackson/denial-plugins";
+```
+
+```nix
+localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
+```
+
+## Plugins
+
+| | |
+| --- | --- |
+| ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
+
+## Docs
+
+| | |
+| --- | --- |
+| [new plugin](docs/new-plugin.md) | A desktop widget with a Settings page, step by step |
+| [install on Denial](docs/install-denial.md) | Plugins app or `denial-plugins` |
+| [install on NixOS](docs/install-nixos.md) | The flake output and how a shell build takes it |
+
+## Notes
+
+- Targets Denial 0.7.4 (Flutter 3.50.3). A new Denial needs new pins in `tools/denial-sdk`.
+- CI tests on public Flutter with Denial's framework put in. It does not build a shell.
+- MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.

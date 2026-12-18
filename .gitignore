@@ -1,0 +1,10 @@
+# Local build state of each plugin. pubspec_overrides.yaml points at a
+# machine's SDK; Denial supplies the SDK when it installs a plugin.
+.dart_tool/
+build/
+.flutter-plugins*
+pubspec_overrides.yaml
+pubspec.lock
+.vscode/settings.json
+result
+result-*

@@ -1,0 +1,33 @@
+# Every push and pull request.
+#
+# plugins: formats, analyzes and tests each plugin against Denial 0.7.4's SDK
+# and framework (tools/denial-sdk says how it gets them). It does not compile
+# a release shell or run anything on Denial: Denial's own dart:ui additions
+# and the compositor are not there.
+#
+# flake: evaluates the flake and checks that nix/plugins.nix matches each
+# plugin's pubspec.yaml.
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/denial-sdk
+          key: denial-sdk-${{ hashFiles('tools/denial-sdk') }}
+      - run: tools/denial-sdk setup ~/.cache/denial-sdk
+      - run: tools/denial-sdk check ~/.cache/denial-sdk plugins/*/
+
+  flake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v16
+      - run: nix flake check --show-trace

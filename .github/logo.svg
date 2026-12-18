@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="denial-plugins">
+  <title>denial-plugins</title>
+  <rect x="4" y="4" width="112" height="112" rx="18" fill="#16161a" stroke="#3a3a42" stroke-width="3"/>
+  <rect x="12" y="12" width="96" height="96" rx="10" fill="#0b0b0e"/>
+  <g fill="none" stroke="#7ebae4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 26 V40 M72 26 V40"/>
+    <path d="M36 44 H84 V56 A24 24 0 0 1 36 56 Z"/>
+    <path d="M60 80 V94"/>
+  </g>
+</svg>

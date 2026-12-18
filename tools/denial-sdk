@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Checks the plugins in this collection against one Denial release.
+#
+#   tools/denial-sdk setup DIR          fetch the SDK and a test Flutter into DIR
+#   tools/denial-sdk check DIR PLUGIN…  format, analyze and test each plugin
+#
+# Denial's SDK is not on pub.dev. Denial ships it, with its own build of the
+# Flutter framework, in the denial-plugin-manager package as the plugin build
+# kit. That kit compiles release shells; it has no flutter_tester, so widget
+# tests cannot run on it. setup therefore takes public Flutter at the
+# release the kit is built from (same version, same engine revision) and
+# replaces its framework packages, sky_engine (dart:ui) and platform dill with
+# the kit's. Analysis then sees Denial's dart:ui, and tests run on the public
+# flutter_tester. Code that calls Denial's own dart:ui additions compiles but
+# fails if a test reaches it.
+#
+# Every download is pinned by hash. Set DENIAL_SDK_WRAP to a command that
+# runs the Flutter tools (for example steam-run on NixOS).
+set -euo pipefail
+
+denial_version=0.7.4
+kit_url=https://packages.denialwm.org/arch/x86_64/denial-plugin-manager-${denial_version}-1-x86_64.pkg.tar.zst
+kit_sha256=81f609f293a903deca99e21debb1d389e3b7e45c5e2125f32db7693dc9512f7e
+flutter_version=3.50.3
+flutter_revision=493b58a7f990b9f69491a0116208c713946ece77
+engine_revision=95122026668d749d712dbdb069255e7385e5029f
+stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision}"
+
+wrap=()
+if [ -n "${DENIAL_SDK_WRAP:-}" ]; then
+  read -r -a wrap <<<"$DENIAL_SDK_WRAP"
+fi
+
+die() {
+  echo "denial-sdk: $*" >&2
+  exit 1
+}
+
+fetch_kit() {
+  local dir=$1 archive=$1/denial-plugin-manager.pkg.tar.zst
+  if [ ! -f "$archive" ] || ! echo "$kit_sha256  $archive" | sha256sum -c --status; then
+    curl -fsSL -o "$archive" "$kit_url"
+  fi
+  echo "$kit_sha256  $archive" | sha256sum -c --status ||
+    die "denial-plugin-manager ${denial_version}: SHA-256 does not match"
+  rm -rf "$dir/kit" "$dir/unpack"
+  mkdir -p "$dir/unpack"
+  tar --zstd -xf "$archive" -C "$dir/unpack" usr/lib/denial/plugin-build-kit
+  mv "$dir/unpack/usr/lib/denial/plugin-build-kit" "$dir/kit"
+  rm -rf "$dir/unpack"
+  [ "$(cat "$dir/kit/flutter/bin/internal/engine.version")" = "$engine_revision" ] ||
+    die "the kit's engine is not Flutter ${flutter_version}'s"
+}
+
+fetch_flutter() {
+  local flutter=$1/flutter
+  rm -rf "$flutter"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$flutter_version" \
+    https://github.com/flutter/flutter.git "$flutter"
+  [ "$(git -C "$flutter" rev-parse HEAD)" = "$flutter_revision" ] ||
+    die "flutter ${flutter_version} is not ${flutter_revision}"
+  # Downloads the Dart SDK and the host engine artifacts, flutter_tester
+  # among them.
+  "${wrap[@]}" "$flutter/bin/flutter" --suppress-analytics --version >/dev/null
+  "${wrap[@]}" "$flutter/bin/flutter" --suppress-analytics precache --no-android --no-ios --no-web >/dev/null
+}
+
+# Puts the kit's framework, dart:ui and platform dill into the public Flutter.
+overlay() {
+  local dir=$1 flutter=$1/flutter kit=$1/kit package
+  for package in flutter flutter_test flutter_localizations; do
+    rm -rf "${flutter:?}/packages/$package"
+    cp -R "$kit/flutter/packages/$package" "$flutter/packages/$package"
+  done
+  rm -rf "$flutter/bin/cache/pkg/sky_engine"
+  cp -R "$kit/flutter/bin/cache/pkg/sky_engine" "$flutter/bin/cache/pkg/sky_engine"
+  cp "$kit/engine/out/denial_host_release/flutter_patched_sdk/platform_strong.dill" \
+    "$flutter/bin/cache/artifacts/engine/common/flutter_patched_sdk/platform_strong.dill"
+  chmod -R u+w "$flutter/packages" "$flutter/bin/cache/pkg"
+}
+
+setup() {
+  local dir
+  [ $# -eq 1 ] || die "usage: denial-sdk setup DIR"
+  mkdir -p "$1"
+  dir=$(cd "$1" && pwd)
+  if [ "$(cat "$dir/stamp" 2>/dev/null)" = "$stamp" ]; then
+    echo "denial-sdk: $dir is ready"
+    return
+  fi
+  rm -f "$dir/stamp"
+  fetch_kit "$dir"
+  fetch_flutter "$dir"
+  overlay "$dir"
+  echo "$stamp" >"$dir/stamp"
+  echo "denial-sdk: $dir is ready (Denial ${denial_version}, Flutter ${flutter_version})"
+}
+
+# pubspec_overrides.yaml is ignored by Git. One this script wrote starts with
+# its marker and is rewritten; one you wrote is left alone.
+write_overrides() {
+  local plugin=$1 runtime=$2 file=$1/pubspec_overrides.yaml
+  local marker="# Written by tools/denial-sdk."
+  if [ -f "$file" ] && [ "$(head -n 1 "$file")" != "$marker" ]; then
+    echo "denial-sdk: keeping your $file"
+    return
+  fi
+  cat >"$file" <<EOF
+$marker
+dependency_overrides:
+  denial_sdk:
+    path: $runtime/packages/denial_sdk
+  denial_flutter_sdk:
+    path: $runtime/packages/denial_flutter_sdk
+EOF
+}
+
+check_plugin() {
+  local dir=$1 plugin=$2 flutter=$1/flutter/bin/flutter dart=$1/flutter/bin/dart
+  local sources=(lib)
+  [ -d "$plugin/test" ] && sources+=(test)
+  echo "== $plugin"
+  write_overrides "$plugin" "$dir/kit/runtime"
+  # pubspec.lock is ignored by Git. A new one starts from the SDK's own, so
+  # the shared packages resolve to the versions the shell is built with.
+  [ -f "$plugin/pubspec.lock" ] ||
+    cp "$dir/kit/runtime/packages/denial_flutter_sdk/pubspec.lock" "$plugin/pubspec.lock"
+  # set -e does not hold inside a function called with ||, so each step
+  # reports its own failure; every step runs, so one run shows them all.
+  (
+    cd "$plugin" || exit 1
+    "${wrap[@]}" "$flutter" --suppress-analytics pub get >/dev/null || exit 1
+    status=0
+    "${wrap[@]}" "$dart" format --output=none --set-exit-if-changed "${sources[@]}" || status=1
+    "${wrap[@]}" "$dart" analyze --fatal-infos "${sources[@]}" || status=1
+    if [ -d test ]; then
+      "${wrap[@]}" "$flutter" --suppress-analytics test --reporter=expanded || status=1
+    fi
+    exit "$status"
+  )
+}
+
+check() {
+  local dir plugin status=0
+  [ $# -ge 2 ] || die "usage: denial-sdk check DIR PLUGIN..."
+  dir=$(cd "$1" && pwd)
+  shift
+  [ "$(cat "$dir/stamp" 2>/dev/null)" = "$stamp" ] ||
+    die "$dir is not set up for Denial ${denial_version}; run: tools/denial-sdk setup $dir"
+  export FLUTTER_SUPPRESS_ANALYTICS=true DART_SUPPRESS_ANALYTICS=true
+  for plugin in "$@"; do
+    check_plugin "$dir" "${plugin%/}" || {
+      echo "denial-sdk: $plugin failed" >&2
+      status=1
+    }
+  done
+  return "$status"
+}
+
+case "${1:-}" in
+  setup) shift && setup "$@" ;;
+  check) shift && check "$@" ;;
+  *) die "usage: denial-sdk setup DIR | denial-sdk check DIR PLUGIN..." ;;
+esac
