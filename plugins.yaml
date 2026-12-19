@@ -2,3 +2,5 @@ schema: 1
 plugins:
   - git: https://github.com/simonwjackson/denial-plugins.git
     path: plugins/caffeine
+# silent_mode is not listed: it needs ShellStatusIndicator, which no Denial
+# release has yet (plugins/silent_mode/README.md).

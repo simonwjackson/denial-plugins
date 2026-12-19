@@ -41,6 +41,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | | |
 | --- | --- |
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
+| 🧪 | [Silent mode](plugins/silent_mode): a tile and a status-bar mark for the RedMagic 11 Pro's quiet fan; needs a Denial with `ShellStatusIndicator` |
 | 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
 
 ## Docs
@@ -54,5 +55,6 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 ## Notes
 
 - Targets Denial 0.7.4 (Flutter 3.50.3). A new Denial needs new pins in `tools/denial-sdk`.
+- `tools/denial-sdk` adds `status_bar.dart` (`ShellStatusIndicator`) from the integration fork recompithecus/denial to the release SDK, for Silent mode.
 - CI tests on public Flutter with Denial's framework put in. It does not build a shell.
 - MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.

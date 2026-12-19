@@ -10,4 +10,8 @@
     quickTiles = [ "CaffeineTile()" ];
     settingsPages = [ "CaffeineSettings()" ];
   };
+  silent_mode = {
+    quickTiles = [ "SilentModeTile()" ];
+    statusIndicators = [ "SilentModeIndicator()" ];
+  };
 }
