@@ -62,11 +62,22 @@
     {
       lib.localPlugins = lib.mapAttrs localPlugin plugins;
 
+      # The dark_mode plugin's schedule service, and the NixOS module that
+      # runs it in Denial sessions (nix/dark-mode-module.nix).
+      packages = lib.genAttrs systems (system: {
+        denial-dark-mode = nixpkgs.legacyPackages.${system}.callPackage ./nix/dark-mode.nix { };
+      });
+      nixosModules.dark-mode = import ./nix/dark-mode-module.nix self;
+
       checks = lib.genAttrs systems (
         system:
         import ./nix/check.nix {
           pkgs = nixpkgs.legacyPackages.${system};
           plugins = self.lib.localPlugins;
+        }
+        # Its unit tests run in its checkPhase.
+        // {
+          inherit (self.packages.${system}) denial-dark-mode;
         }
       );
     };

@@ -8,3 +8,5 @@ pubspec.lock
 .vscode/settings.json
 result
 result-*
+# The schedule service's Cargo build.
+services/*/target/

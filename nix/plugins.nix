@@ -10,6 +10,10 @@
     quickTiles = [ "CaffeineTile()" ];
     settingsPages = [ "CaffeineSettings()" ];
   };
+  dark_mode = {
+    quickTiles = [ "DarkModeTile()" ];
+    settingsPages = [ "DarkModeSettings()" ];
+  };
   silent_mode = {
     quickTiles = [ "SilentModeTile()" ];
     statusIndicators = [ "SilentModeIndicator()" ];

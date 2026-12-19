@@ -41,6 +41,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | | |
 | --- | --- |
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
+| 🧪 | [Dark mode](plugins/dark_mode): a tile that switches the dark and light look, and a sunset-to-sunrise schedule; the schedule needs the `denial-dark-mode` service (flake module `nixosModules.dark-mode`) |
 | 🧪 | [Silent mode](plugins/silent_mode): a tile and a status-bar mark for the RedMagic 11 Pro's quiet fan; needs a Denial with `ShellStatusIndicator` |
 | 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
 

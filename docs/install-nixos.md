@@ -55,3 +55,21 @@ passes `settingsPages`. Until then the page's switch keeps its default (on).
 
 The shell build runs Pub offline against Denial's `dart_shell/pubspec.lock`.
 A plugin can use only hosted packages that lock holds.
+
+## Services
+
+Dark mode's schedule is a user service, `denial-dark-mode`, not part of the
+shell. The flake packages it and gives a NixOS module that runs it in Denial
+sessions:
+
+```nix
+imports = [ inputs.denial-plugins.nixosModules.dark-mode ];
+services.denial-dark-mode = {
+  enable = true;
+  user = "simon"; # optional: only this user's session
+};
+```
+
+For a GeoClue fix the host also allows the desktop id `denial-dark-mode` in
+`services.geoclue2.appConfig` ([the module](../nix/dark-mode-module.nix)
+says how); without it the service uses the time zone's coordinates.
