@@ -52,17 +52,17 @@ final class SilentModeTile implements ShellQuickTile {
 }
 
 /// The status bar's mark while Silent mode is on.
-@Provides(ShellStatusIndicator)
-final class SilentModeIndicator implements ShellStatusIndicator {
-  const SilentModeIndicator();
+@Provides(ShellStatusMark)
+final class SilentModeMark implements ShellStatusMark {
+  const SilentModeMark();
 
   @override
-  String get id => 'silent_mode.indicator';
+  String get id => 'silent_mode.mark';
 
   @override
-  StatusIndicatorState? watch(BuildContext context, WidgetRef ref) =>
+  StatusMarkState? watch(BuildContext context, WidgetRef ref) =>
       isSilent(ref.watch(fanModeProvider))
-      ? const StatusIndicatorState(
+      ? const StatusMarkState(
           icon: silentModeIcon,
           label: 'Silent mode: the fan is held quiet',
         )

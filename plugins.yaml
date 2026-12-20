@@ -4,5 +4,5 @@ plugins:
     path: plugins/caffeine
   - git: https://github.com/simonwjackson/denial-plugins.git
     path: plugins/dark_mode
-# silent_mode is not listed: it needs ShellStatusIndicator, which no Denial
+# silent_mode is not listed: it needs ShellStatusMark, which no Denial
 # release has yet (plugins/silent_mode/README.md).

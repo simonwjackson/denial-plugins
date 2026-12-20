@@ -12,9 +12,9 @@ The game-mode slider flips the same mode, so the tile and the mark follow it.
   [nixos-nx809j](https://github.com/simonwjackson/nixos-nx809j), on the
   system bus as `org.nx809j.FanMode`. Without it the tile reads *Error*, and
   a tap asks again.
-- **A Denial with `ShellStatusIndicator`** (`status_bar.dart`), for the mark.
-  No Denial release has it yet; it is the `local/status-indicators` branch of
-  the integration fork recompithecus/denial.
+- **A Denial with `ShellStatusMark`** (`status_bar.dart`), for the mark.
+  No Denial release has it yet; denialwm/denial's main has it since
+  6e786221 (#474).
 
 ## How it works
 
@@ -26,7 +26,7 @@ reads the mode again. The plugin saves nothing.
 | Contract | Class |
 | --- | --- |
 | `ShellQuickTile` | `SilentModeTile` |
-| `ShellStatusIndicator` | `SilentModeIndicator` |
+| `ShellStatusMark` | `SilentModeMark` |
 
 ## Tests
 

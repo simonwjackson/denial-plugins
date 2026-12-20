@@ -24,11 +24,11 @@ kit_sha256=81f609f293a903deca99e21debb1d389e3b7e45c5e2125f32db7693dc9512f7e
 flutter_version=3.50.3
 flutter_revision=493b58a7f990b9f69491a0116208c713946ece77
 engine_revision=95122026668d749d712dbdb069255e7385e5029f
-# ShellStatusIndicator, which no Denial release has yet: the SDK library from
-# the integration fork's local/status-indicators branch, added to the kit's
+# ShellStatusMark, which no Denial release has yet: the SDK library from
+# denialwm/denial's main (6e786221, #474), added to the kit's
 # denial_flutter_sdk so silent_mode can be analyzed and tested.
-status_bar_url=https://raw.githubusercontent.com/recompithecus/denial/1c4fc793472041134e2821a32cc969efaed13679/packages/denial_flutter_sdk/lib/status_bar.dart
-status_bar_sha256=949a7d38d0be8e1d443ecf93dab997319cb8059f27ed4995aee55916018228b2
+status_bar_url=https://raw.githubusercontent.com/denialwm/denial/6e786221e8f3beb95baacf7aac3337995ffccd79/packages/denial_flutter_sdk/lib/status_bar.dart
+status_bar_sha256=41980dacb549ddb22019edca6579151a30ba6027396dcc4b3c8e433a211f9ae1
 stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256}"
 
 wrap=()

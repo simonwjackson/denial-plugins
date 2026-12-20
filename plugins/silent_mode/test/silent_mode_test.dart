@@ -17,7 +17,7 @@ final class Host extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tile = const SilentModeTile().watch(context, ref);
-    final mark = const SilentModeIndicator().watch(context, ref);
+    final mark = const SilentModeMark().watch(context, ref);
     return Column(
       children: [
         GestureDetector(
@@ -29,7 +29,7 @@ final class Host extends ConsumerWidget {
         Text('subtitle: ${tile.subtitle}'),
         Text(tile.active ? 'active' : 'inactive'),
         Text(tile.enabled ? 'enabled' : 'disabled'),
-        if (mark case final StatusIndicatorState mark) ...[
+        if (mark case final StatusMarkState mark) ...[
           Icon(mark.icon),
           Text(mark.label),
         ],
@@ -171,7 +171,7 @@ void main() {
 
   test('the tile and the mark have the ids the shell keeps', () {
     expect(const SilentModeTile().id, 'silent_mode.tile');
-    expect(const SilentModeIndicator().id, 'silent_mode.indicator');
+    expect(const SilentModeMark().id, 'silent_mode.mark');
     expect(const SilentModeTile(), isA<ShellQuickTile>());
   });
 }

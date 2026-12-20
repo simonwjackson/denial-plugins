@@ -8,8 +8,8 @@ environment:
 dependencies:
   # Supplied by Denial: Plugin Manager or the Nix shell build supplies the
   # installed pair; for local checks, pubspec_overrides.yaml (git-ignored,
-  # written by tools/denial-sdk). ShellStatusIndicator (status_bar.dart) is
-  # not in a Denial release yet: recompithecus/denial local/status-indicators.
+  # written by tools/denial-sdk). ShellStatusMark (status_bar.dart) is not
+  # in a Denial release yet: denialwm/denial main since 6e786221 (#474).
   denial_sdk: '0.0.0'
   denial_flutter_sdk: '0.0.0'
   # All three are in Denial's dart_shell/pubspec.lock at these versions, so the
@@ -30,5 +30,5 @@ denial_plugin:
   provides:
     - contract: package:denial_flutter_sdk/dashboard.dart#ShellQuickTile
       count: 1
-    - contract: package:denial_flutter_sdk/status_bar.dart#ShellStatusIndicator
+    - contract: package:denial_flutter_sdk/status_bar.dart#ShellStatusMark
       count: 1

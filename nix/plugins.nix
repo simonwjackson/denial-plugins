@@ -16,6 +16,6 @@
   };
   silent_mode = {
     quickTiles = [ "SilentModeTile()" ];
-    statusIndicators = [ "SilentModeIndicator()" ];
+    statusMarks = [ "SilentModeMark()" ];
   };
 }
