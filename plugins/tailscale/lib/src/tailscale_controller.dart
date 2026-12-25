@@ -194,8 +194,8 @@ final class TailscalePageController extends Notifier<TailscaleState> {
     try {
       final status = await _api.status();
       final prefs = await _api.prefs();
-      if (ref.mounted)
-        state = TailscaleState(tailnet: Tailnet.parse(status, prefs));
+      if (!ref.mounted) return;
+      state = TailscaleState(tailnet: Tailnet.parse(status, prefs));
     } on Object catch (error) {
       debugPrint('Tailscale: reading the status for Settings failed: $error');
       if (ref.mounted) state = const TailscaleState(unreachable: true);
