@@ -88,7 +88,8 @@ void main() {
 
     // A change through the tile reaches the page at once.
     await tester.runAsync(
-      () => container.read(tailscaleChangesProvider.notifier).useExitNode('nAKA'),
+      () =>
+          container.read(tailscaleChangesProvider.notifier).useExitNode('nAKA'),
     );
     await settle(tester, () => shows('Exit node: aka'));
     await tester.runAsync(

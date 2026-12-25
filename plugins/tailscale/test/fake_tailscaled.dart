@@ -136,7 +136,6 @@ final class FakeTailscaled {
     prefs.addAll(change);
     await notify({'State': _state, 'Prefs': prefs});
   }
-  }
 
   Map<String, Object?> get _status {
     final running = prefs['WantRunning'] == true;
@@ -173,7 +172,11 @@ final class FakeTailscaled {
       busMasks.add(request.uri.queryParameters['mask']);
       response.bufferOutput = false;
       _buses.add(response);
-      unawaited(response.done.whenComplete(() => _buses.remove(response)).catchError((Object _) {}));
+      unawaited(
+        response.done
+            .whenComplete(() => _buses.remove(response))
+            .catchError((Object _) {}),
+      );
       await _write(response, {'State': _state, 'Prefs': prefs, 'NetMap': {}});
       return;
     }

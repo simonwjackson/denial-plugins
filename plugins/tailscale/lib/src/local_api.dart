@@ -70,7 +70,9 @@ final class LocalApi {
     final client = _client();
     try {
       final request = await client
-          .getUrl(Uri.parse('http://$_host/localapi/v0/watch-ipn-bus?mask=$mask'))
+          .getUrl(
+            Uri.parse('http://$_host/localapi/v0/watch-ipn-bus?mask=$mask'),
+          )
           .timeout(_timeout);
       final response = await request.close().timeout(_timeout);
       if (response.statusCode != HttpStatus.ok) {
@@ -83,10 +85,12 @@ final class LocalApi {
             .transform(utf8.decoder)
             .transform(const LineSplitter())
             .where((line) => line.trim().isNotEmpty)
-            .map((line) => switch (jsonDecode(line)) {
-              final Map<String, Object?> notify => notify,
-              _ => const <String, Object?>{},
-            }),
+            .map(
+              (line) => switch (jsonDecode(line)) {
+                final Map<String, Object?> notify => notify,
+                _ => const <String, Object?>{},
+              },
+            ),
       );
     } on Object catch (error) {
       client.close(force: true);

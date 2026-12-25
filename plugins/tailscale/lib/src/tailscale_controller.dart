@@ -7,7 +7,6 @@ import 'tailscale_bus.dart';
 
 export 'tailscale_bus.dart' show localApiProvider, tailscaleBusProvider;
 
-
 /// A change on its way, as the panel's rows name it.
 const powerChange = 'power';
 const lanChange = 'option:lan';

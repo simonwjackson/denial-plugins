@@ -13,12 +13,15 @@ import 'tailnet.dart';
 /// Engine statistics (bit 0) are left out: tailscaled would send them every
 /// 2 seconds.
 const ipnBusMask =
-    1 << 1 // NotifyInitialState
-    |
-    1 << 2 // NotifyInitialPrefs
-    |
-    1 << 3 // NotifyInitialNetMap
-    |
+    1 <<
+        1 // NotifyInitialState
+        |
+    1 <<
+        2 // NotifyInitialPrefs
+        |
+    1 <<
+        3 // NotifyInitialNetMap
+        |
     1 << 8; // NotifyRateLimit
 
 /// The wait before the first try to reach tailscaled again; it doubles
@@ -60,9 +63,7 @@ final class TailscaleRead {
 /// [reconnectFirst], doubling up to [reconnectMax]. The stream closes when
 /// nothing watches.
 final tailscaleBusProvider =
-    NotifierProvider.autoDispose<TailscaleBus, TailscaleRead>(
-      TailscaleBus.new,
-    );
+    NotifierProvider.autoDispose<TailscaleBus, TailscaleRead>(TailscaleBus.new);
 
 final class TailscaleBus extends Notifier<TailscaleRead> {
   late LocalApi _api;

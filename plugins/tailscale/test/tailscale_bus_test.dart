@@ -67,7 +67,9 @@ void main() {
 
   /// Gives the socket [ms] of real time, without waiting for anything.
   Future<void> idle(WidgetTester tester, {int ms = 200}) async {
-    await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: ms)),
+    );
     await tester.pump();
   }
 
@@ -127,7 +129,8 @@ void main() {
     expect(shows('Status: Disconnected'), isTrue);
 
     await tester.runAsync(
-      () => daemon.setFromElsewhere({'WantRunning': true, 'ExitNodeID': 'nAKA'}),
+      () =>
+          daemon.setFromElsewhere({'WantRunning': true, 'ExitNodeID': 'nAKA'}),
     );
     await settle(tester, () => shows('tile: via aka'));
     expect(shows('Exit node: aka'), isTrue);
