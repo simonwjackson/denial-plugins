@@ -32,6 +32,17 @@ void main() {
   late FakeTailscaled daemon;
   late ProviderContainer container;
 
+  /// The app around the test's content, with the provider scope that stays
+  /// mounted, as the shell's does.
+  Widget app(Widget home) => UncontrolledProviderScope(
+    container: container,
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
+
   Future<void> start(WidgetTester tester) async {
     HttpOverrides.global = null;
     daemon = (await tester.runAsync(FakeTailscaled.start))!;
@@ -40,16 +51,7 @@ void main() {
         localApiProvider.overrideWithValue(LocalApi(socket: daemon.socket)),
       ],
     );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Host(),
-        ),
-      ),
-    );
+    await tester.pumpWidget(app(const Host()));
   }
 
   bool shows(String text) => find.text(text).evaluate().isNotEmpty;
@@ -184,7 +186,8 @@ void main() {
     await settle(tester, () => shows('tile: Connected'));
     expect(daemon.openBuses, 1);
 
-    await tester.pumpWidget(const SizedBox.shrink());
+    // Quick settings closes: the tile goes, the shell's scope stays.
+    await tester.pumpWidget(app(const SizedBox.shrink()));
     // The fake notices a client that left when it next writes to it.
     for (var i = 0; i < 100 && daemon.openBuses > 0; i++) {
       // Riverpod disposes the stream's provider on a later frame.
