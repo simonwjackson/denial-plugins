@@ -94,6 +94,7 @@ final class TailscaleController extends Notifier<TailscaleState> {
         tailnet: Tailnet.parse(status, prefs),
         unreachable: false,
       );
+      ref.read(tailscalePageProvider.notifier).take(state);
     } on Object catch (error) {
       debugPrint('Tailscale: reading the status failed: $error');
       if (!ref.mounted) return;
@@ -151,5 +152,53 @@ final class TailscaleController extends Notifier<TailscaleState> {
     await refresh();
     if (!ref.mounted) return;
     state = state.copyWith(pending: () => null, problem: () => problem);
+  }
+}
+
+/// How often the Settings page reads tailscaled while quick settings does
+/// not.
+const pageRefreshEvery = Duration(seconds: 30);
+
+/// Tailscale for the plugin's Settings page, for the life of the shell: the
+/// shell watches it to give Settings the page. It reads tailscaled every
+/// [pageRefreshEvery]; while quick settings shows the tile, the tile's
+/// reads reach it too, so the page is current when More settings opens it.
+final tailscalePageProvider =
+    NotifierProvider<TailscalePageController, TailscaleState>(
+      TailscalePageController.new,
+    );
+
+final class TailscalePageController extends Notifier<TailscaleState> {
+  late LocalApi _api;
+
+  @override
+  TailscaleState build() {
+    _api = ref.watch(localApiProvider);
+    final timer = Timer.periodic(pageRefreshEvery, (_) => unawaited(refresh()));
+    ref.onDispose(timer.cancel);
+    unawaited(refresh());
+    return const TailscaleState();
+  }
+
+  /// Takes what the tile read.
+  void take(TailscaleState read) {
+    if (read.tailnet != null || read.unreachable) {
+      state = TailscaleState(
+        tailnet: read.tailnet,
+        unreachable: read.unreachable,
+      );
+    }
+  }
+
+  Future<void> refresh() async {
+    try {
+      final status = await _api.status();
+      final prefs = await _api.prefs();
+      if (ref.mounted)
+        state = TailscaleState(tailnet: Tailnet.parse(status, prefs));
+    } on Object catch (error) {
+      debugPrint('Tailscale: reading the status for Settings failed: $error');
+      if (ref.mounted) state = const TailscaleState(unreachable: true);
+    }
   }
 }

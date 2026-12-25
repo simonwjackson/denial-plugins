@@ -1,6 +1,7 @@
 import 'package:denial_flutter_sdk/quick_tile_detail.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import 'settings_rows.dart';
 import 'tailnet.dart';
 import 'tailscale_controller.dart';
 
@@ -12,6 +13,7 @@ QuickTileDetail tailscaleDetail(TailscaleState state) {
   if (tailnet == null || !tailnet.running) {
     return QuickTileDetail(
       title: 'Tailscale',
+      settingsPageId: tailscaleSettingsPageId,
       loading: state.loading,
       message: message,
     );
@@ -19,6 +21,7 @@ QuickTileDetail tailscaleDetail(TailscaleState state) {
   final chosen = tailnet.exitNodeId;
   return QuickTileDetail(
     title: 'Tailscale',
+    settingsPageId: tailscaleSettingsPageId,
     message:
         message ??
         (tailnet.exitNodes.isEmpty

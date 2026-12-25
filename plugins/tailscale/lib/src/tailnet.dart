@@ -44,6 +44,29 @@ final class ExitNode {
   final List<String> addresses;
 }
 
+/// This device as the tailnet knows it.
+@immutable
+final class ThisDevice {
+  const ThisDevice({
+    required this.name,
+    this.addresses = const [],
+    this.login,
+    this.tags = const [],
+  });
+
+  /// Its MagicDNS name's first label, else its host name.
+  final String name;
+
+  /// Its Tailscale addresses, IPv4 first.
+  final List<String> addresses;
+
+  /// The login of the user it belongs to; null for a tagged device.
+  final String? login;
+
+  /// Its ACL tags: a tagged device belongs to them, not to a user.
+  final List<String> tags;
+}
+
 /// What Tailscale is doing, from one status and one prefs read.
 @immutable
 final class Tailnet {
@@ -52,6 +75,8 @@ final class Tailnet {
     this.exitNodes = const [],
     this.exitNodeId,
     this.allowLan = false,
+    this.device,
+    this.tailnetName,
   });
 
   /// Reads tailscaled's `status` and `prefs` answers.
@@ -89,6 +114,11 @@ final class Tailnet {
       exitNodes: nodes,
       exitNodeId: exitNodeId,
       allowLan: prefs['ExitNodeAllowLANAccess'] == true,
+      device: _device(status),
+      tailnetName: switch (status['CurrentTailnet']) {
+        {'Name': final String name} when name.isNotEmpty => name,
+        _ => null,
+      },
     );
   }
 
@@ -103,12 +133,45 @@ final class Tailnet {
   /// The LAN stays reachable while an exit node is in use.
   final bool allowLan;
 
+  /// This device; null before it has logged in.
+  final ThisDevice? device;
+
+  /// The tailnet's name, as the admin console shows it.
+  final String? tailnetName;
+
   bool get running => backend == Backend.running;
 
   ExitNode? get exitNode => [
     for (final node in exitNodes)
       if (node.id == exitNodeId) node,
   ].firstOrNull;
+
+  static ThisDevice? _device(Map<String, Object?> status) {
+    final self = status['Self'];
+    if (self is! Map<String, Object?> || self['ID'] is! String) return null;
+    final tags = [
+      if (self['Tags'] case final List<Object?> tags)
+        for (final tag in tags) ?(tag is String ? tag : null),
+    ];
+    final user = switch (status['User']) {
+      final Map<String, Object?> users => users['${self['UserID']}'],
+      _ => null,
+    };
+    return ThisDevice(
+      name: _name(self),
+      addresses: [
+        if (self['TailscaleIPs'] case final List<Object?> ips)
+          for (final ip in ips) ?(ip is String ? ip : null),
+      ]..sort((a, b) => (a.contains(':') ? 1 : 0) - (b.contains(':') ? 1 : 0)),
+      login: switch (user) {
+        {'LoginName': final String login}
+            when tags.isEmpty && login.isNotEmpty =>
+          login,
+        _ => null,
+      },
+      tags: tags,
+    );
+  }
 
   static String _name(Map<String, Object?> peer) {
     if (peer['DNSName'] case final String dns when dns.isNotEmpty) {

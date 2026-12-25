@@ -61,6 +61,39 @@ void main() {
     expect(byIp.allowLan, isFalse);
   });
 
+  test('this device: its name, IPv4 first, and the login or its tags', () {
+    final tagged = Tailnet.parse({
+      ...status,
+      'Self': {
+        'ID': 'nPHONE',
+        'HostName': 'phone-host',
+        'DNSName': 'phone.example.ts.net.',
+        'UserID': 7,
+        'Tags': ['tag:phones'],
+        'TailscaleIPs': ['fd7a::9', '100.64.0.9'],
+      },
+      'User': {
+        '7': {'LoginName': 'phone.example.ts.net'},
+      },
+      'CurrentTailnet': {'Name': 'someone@example.com'},
+    }, const {});
+    expect(tagged.device?.name, 'phone');
+    expect(tagged.device?.addresses, ['100.64.0.9', 'fd7a::9']);
+    expect(tagged.device?.login, isNull);
+    expect(tagged.device?.tags, ['tag:phones']);
+    expect(tagged.tailnetName, 'someone@example.com');
+
+    final owned = Tailnet.parse({
+      'Self': {'ID': 'nME', 'HostName': 'me', 'UserID': 8},
+      'User': {
+        '8': {'LoginName': 'me@example.com'},
+      },
+    }, const {});
+    expect(owned.device?.login, 'me@example.com');
+    expect(owned.device?.tags, isEmpty);
+    expect(Tailnet.parse(const {}, const {}).device, isNull);
+  });
+
   test('a stopped daemon has no peers and an unknown state stays unknown', () {
     final stopped = Tailnet.parse(const {
       'BackendState': 'Stopped',

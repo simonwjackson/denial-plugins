@@ -76,6 +76,18 @@ final class FakeTailscaled {
             }
           : null,
       'ExitNodeStatus': running && exit != '' ? {'ID': exit} : null,
+      'Self': {
+        'ID': 'nPHONE',
+        'HostName': 'phone',
+        'DNSName': 'phone.example.ts.net.',
+        'UserID': 7,
+        'Tags': ['tag:phones'],
+        'TailscaleIPs': ['100.64.0.7', 'fd7a::7'],
+      },
+      'User': {
+        '7': {'LoginName': 'phone.example.ts.net'},
+      },
+      'CurrentTailnet': {'Name': 'someone@example.com'},
     };
   }
 

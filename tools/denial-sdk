@@ -29,12 +29,15 @@ engine_revision=95122026668d749d712dbdb069255e7385e5029f
 # denial_flutter_sdk so silent_mode can be analyzed and tested.
 status_bar_url=https://raw.githubusercontent.com/denialwm/denial/6e786221e8f3beb95baacf7aac3337995ffccd79/packages/denial_flutter_sdk/lib/status_bar.dart
 status_bar_sha256=41980dacb549ddb22019edca6579151a30ba6027396dcc4b3c8e433a211f9ae1
-# ShellQuickTileDetail, which no Denial release has: the SDK library from
-# recompithecus/denial's local/quick-tile-detail (80b2c49e), added to the
-# kit's denial_flutter_sdk so tailscale's panel can be analyzed and tested.
-quick_tile_detail_url=https://raw.githubusercontent.com/recompithecus/denial/80b2c49eb6a8737ed70f3d63fbde77a74059f7fc/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
-quick_tile_detail_sha256=7f5e9b0a94492b967c82c0167634b28c58e35d8350a74d4f1878577b248f9b9f
-stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256} quick-tile-detail ${quick_tile_detail_sha256}"
+# ShellQuickTileDetail and ShellLiveSettingsPage, which no Denial release
+# has: SDK libraries from recompithecus/denial's local/quick-tile-detail
+# (a4e87309) and local/live-settings-page (fce810db), added to the kit's
+# denial_flutter_sdk so tailscale's panel and page can be analyzed and tested.
+quick_tile_detail_url=https://raw.githubusercontent.com/recompithecus/denial/a4e873098ebe61f341406bb90a28ae89a46b31ad/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
+quick_tile_detail_sha256=fee559a0f8a8258ca6225696374676174c41662d7f60330ca3f51f7fa3b0ec96
+live_settings_page_url=https://raw.githubusercontent.com/recompithecus/denial/fce810dbe5355153632bf43276ede935148c3287/packages/denial_flutter_sdk/lib/live_settings_page.dart
+live_settings_page_sha256=4e77067c699db087b1516dad1e6a5f5c6710b9d400caf6c18d2191d3519f96d1
+stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256} quick-tile-detail ${quick_tile_detail_sha256} live-settings-page ${live_settings_page_sha256}"
 
 wrap=()
 if [ -n "${DENIAL_SDK_WRAP:-}" ]; then
@@ -97,6 +100,12 @@ overlay() {
     curl -fsSL -o "$detail" "$quick_tile_detail_url"
     echo "$quick_tile_detail_sha256  $detail" | sha256sum -c --status ||
       die "quick_tile_detail.dart: SHA-256 does not match"
+  fi
+  local live=$kit/runtime/packages/denial_flutter_sdk/lib/live_settings_page.dart
+  if [ ! -e "$live" ]; then
+    curl -fsSL -o "$live" "$live_settings_page_url"
+    echo "$live_settings_page_sha256  $live" | sha256sum -c --status ||
+      die "live_settings_page.dart: SHA-256 does not match"
   fi
   chmod -R u+w "$flutter/packages" "$flutter/bin/cache/pkg"
 }

@@ -22,5 +22,6 @@
   # which is no contribution kind: the shell asks each tile for it.
   tailscale = {
     quickTiles = [ "TailscaleTile()" ];
+    settingsPages = [ "TailscaleSettings()" ];
   };
 }

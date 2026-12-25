@@ -1,12 +1,15 @@
 /// Tailscale: a quick-settings tile that connects and disconnects the
-/// tailnet, with a panel that picks the exit node.
+/// tailnet, with a panel that picks the exit node, and a page in Settings
+/// that shows the connection, the account and this device.
 @Plugin()
 library;
 
 import 'dart:async';
 
 import 'package:denial_flutter_sdk/dashboard.dart';
+import 'package:denial_flutter_sdk/live_settings_page.dart';
 import 'package:denial_flutter_sdk/localization.dart';
+import 'package:denial_flutter_sdk/plugin_settings.dart';
 import 'package:denial_flutter_sdk/quick_tile_detail.dart';
 import 'package:denial_sdk/composition.dart';
 import 'package:flutter/widgets.dart';
@@ -14,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'src/detail.dart';
+import 'src/settings_rows.dart';
 import 'src/tailnet.dart';
 import 'src/tailscale_controller.dart';
 
@@ -81,4 +85,33 @@ final class TailscaleTile implements ShellQuickTile, ShellQuickTileDetail {
 
   static bool _needsLogin(Backend? backend) =>
       backend == Backend.needsLogin || backend == Backend.needsMachineAuth;
+}
+
+/// The plugin's page in Settings, opened from the panel's More settings:
+/// the connection, the account and this device. Nothing on it changes
+/// anything.
+@Provides(ShellSettingsPage)
+final class TailscaleSettings
+    implements ShellSettingsPage, ShellLiveSettingsPage {
+  const TailscaleSettings();
+
+  @override
+  String get id => tailscaleSettingsPageId;
+
+  @override
+  String title(BuildContext context) => 'Tailscale';
+
+  /// For a shell that does not follow live pages: the values as they are
+  /// when it publishes the page.
+  @override
+  List<SettingsRow> rows(BuildContext context) => tailscaleSettingsRows(
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(tailscalePageProvider),
+  );
+
+  @override
+  List<SettingsRow> watchRows(BuildContext context, WidgetRef ref) =>
+      tailscaleSettingsRows(ref.watch(tailscalePageProvider));
 }
