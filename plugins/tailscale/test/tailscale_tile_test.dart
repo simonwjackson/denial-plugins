@@ -151,7 +151,12 @@ void main() {
     expect(find.text('row None'), findsOneWidget);
 
     await tester.tap(find.text('row Allow LAN access'));
-    await settle(tester, () => shows('row Allow LAN access (chosen)'));
+    await settle(
+      tester,
+      () =>
+          shows('row Allow LAN access (chosen)') &&
+          container.read(tailscaleChangesProvider).pending == null,
+    );
     expect(daemon.prefs['ExitNodeAllowLANAccess'], true);
 
     await tester.tap(find.text('row None'));

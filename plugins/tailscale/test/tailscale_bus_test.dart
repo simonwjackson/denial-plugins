@@ -187,6 +187,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     // The fake notices a client that left when it next writes to it.
     for (var i = 0; i < 100 && daemon.openBuses > 0; i++) {
+      // Riverpod disposes the stream's provider on a later frame.
+      await tester.pump();
       await tester.runAsync(() async {
         await daemon.notify({'Engine': <String, Object?>{}});
         await Future<void>.delayed(const Duration(milliseconds: 20));
