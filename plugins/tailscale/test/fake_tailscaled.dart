@@ -13,7 +13,7 @@ final class FakeTailscaled {
   HttpServer? _server;
 
   /// The open watch-ipn-bus streams: a client that goes away leaves them.
-  final List<HttpResponse> _buses = [];
+  final List<Socket> _buses = [];
 
   int get openBuses => _buses.length;
 
@@ -102,7 +102,7 @@ final class FakeTailscaled {
     final buses = [..._buses];
     _buses.clear();
     for (final bus in buses) {
-      await bus.close().catchError((Object _) {});
+      bus.destroy();
     }
   }
 
@@ -116,7 +116,7 @@ final class FakeTailscaled {
     }
   }
 
-  Future<void> _write(HttpResponse bus, Map<String, Object?> notify) async {
+  Future<void> _write(Socket bus, Map<String, Object?> notify) async {
     final line = jsonEncode({
       'Version': 'fake',
       'ErrMessage': null,
@@ -175,14 +175,20 @@ final class FakeTailscaled {
     final path = request.uri.path;
     if (request.method == 'GET' && path == '/localapi/v0/watch-ipn-bus') {
       busMasks.add(request.uri.queryParameters['mask']);
-      response.bufferOutput = false;
-      _buses.add(response);
-      unawaited(
-        response.done
-            .whenComplete(() => _buses.remove(response))
-            .catchError((Object _) {}),
+      // The body runs until the connection closes, as tailscaled's does; the
+      // socket of its own shows when the client goes away.
+      response.headers
+        ..chunkedTransferEncoding = false
+        ..persistentConnection = false;
+      final bus = await response.detachSocket();
+      _buses.add(bus);
+      bus.listen(
+        (_) {},
+        onDone: () => _buses.remove(bus),
+        onError: (Object _) => _buses.remove(bus),
+        cancelOnError: true,
       );
-      await _write(response, {'State': _state, 'Prefs': prefs, 'NetMap': {}});
+      await _write(bus, {'State': _state, 'Prefs': prefs, 'NetMap': {}});
       return;
     }
     if (request.method == 'GET' && path == '/localapi/v0/status') {
