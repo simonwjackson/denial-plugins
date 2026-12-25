@@ -1,13 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'local_api.dart';
 import 'tailnet.dart';
+import 'tailscale_bus.dart';
 
-/// How often the tile reads tailscaled again while quick settings shows it.
-const refreshEvery = Duration(seconds: 5);
+export 'tailscale_bus.dart' show localApiProvider, tailscaleBusProvider;
+
 
 /// A change on its way, as the panel's rows name it.
 const powerChange = 'power';
@@ -61,56 +60,42 @@ final class TailscaleState {
   );
 }
 
-/// The local API the tile talks to: tailscaled's socket in the shell, a
-/// fake daemon's in tests.
-final localApiProvider = Provider<LocalApi>((ref) => const LocalApi());
+/// A change the tile or the panel asked for: the one on its way and why the
+/// last one failed.
+typedef TailscaleChange = ({String? pending, Problem? problem});
 
-/// Tailscale while quick settings watches it: read now, then every
-/// [refreshEvery], and again after each change.
-final tailscaleProvider =
-    NotifierProvider.autoDispose<TailscaleController, TailscaleState>(
-      TailscaleController.new,
+/// Tailscale as the tile and the panel show it: what tailscaled reports
+/// (the shared stream, [tailscaleBusProvider]) and the change on its way.
+final tailscaleProvider = Provider.autoDispose<TailscaleState>((ref) {
+  final read = ref.watch(tailscaleBusProvider);
+  final change = ref.watch(tailscaleChangesProvider);
+  return TailscaleState(
+    tailnet: read.tailnet,
+    unreachable: read.unreachable,
+    pending: change.pending,
+    problem: change.problem,
+  );
+});
+
+/// The changes: connect, disconnect, the exit node and LAN access, each one
+/// masked PATCH of tailscaled's prefs.
+final tailscaleChangesProvider =
+    NotifierProvider.autoDispose<TailscaleChanges, TailscaleChange>(
+      TailscaleChanges.new,
     );
 
-final class TailscaleController extends Notifier<TailscaleState> {
-  late LocalApi _api;
-
+final class TailscaleChanges extends Notifier<TailscaleChange> {
   @override
-  TailscaleState build() {
-    _api = ref.watch(localApiProvider);
-    final timer = Timer.periodic(refreshEvery, (_) => unawaited(refresh()));
-    ref.onDispose(timer.cancel);
-    unawaited(refresh());
-    return const TailscaleState();
-  }
+  TailscaleChange build() => (pending: null, problem: null);
 
-  /// Reads the status and prefs again.
-  Future<void> refresh() async {
-    try {
-      final status = await _api.status();
-      final prefs = await _api.prefs();
-      if (!ref.mounted) return;
-      state = state.copyWith(
-        tailnet: Tailnet.parse(status, prefs),
-        unreachable: false,
-      );
-      ref.read(tailscalePageProvider.notifier).take(state);
-    } on Object catch (error) {
-      debugPrint('Tailscale: reading the status failed: $error');
-      if (!ref.mounted) return;
-      state = TailscaleState(
-        unreachable: true,
-        pending: state.pending,
-        problem: state.problem,
-      );
-    }
-  }
+  TailscaleBus get _bus => ref.read(tailscaleBusProvider.notifier);
 
   /// Connects or disconnects, as `tailscale up` and `tailscale down` do.
   /// With no tailscaled, reads again instead.
   Future<void> toggle() async {
-    final tailnet = state.tailnet;
-    if (state.unreachable || tailnet == null) return refresh();
+    final read = ref.read(tailscaleBusProvider);
+    final tailnet = read.tailnet;
+    if (read.unreachable || tailnet == null) return _bus.refresh();
     return _change(powerChange, {
       'WantRunningSet': true,
       'WantRunning': !tailnet.running,
@@ -138,10 +123,12 @@ final class TailscaleController extends Notifier<TailscaleState> {
 
   Future<void> _change(String change, Map<String, Object?> masked) async {
     if (state.pending != null) return;
-    state = state.copyWith(pending: () => change, problem: () => null);
+    state = (pending: change, problem: null);
+    // Holds the stream while the change is on its way.
+    final bus = _bus;
     Problem? problem;
     try {
-      await _api.editPrefs(masked);
+      await ref.read(localApiProvider).editPrefs(masked);
     } on LocalApiRefused catch (error) {
       debugPrint('Tailscale: $error');
       problem = Problem.refused;
@@ -149,56 +136,10 @@ final class TailscaleController extends Notifier<TailscaleState> {
       debugPrint('Tailscale: the change failed: $error');
       problem = Problem.failed;
     }
-    await refresh();
+    // tailscaled also announces the change on the stream; this read makes
+    // the tile show it before the pending mark goes.
+    await bus.refresh();
     if (!ref.mounted) return;
-    state = state.copyWith(pending: () => null, problem: () => problem);
-  }
-}
-
-/// How often the Settings page reads tailscaled while quick settings does
-/// not.
-const pageRefreshEvery = Duration(seconds: 30);
-
-/// Tailscale for the plugin's Settings page, for the life of the shell: the
-/// shell watches it to give Settings the page. It reads tailscaled every
-/// [pageRefreshEvery]; while quick settings shows the tile, the tile's
-/// reads reach it too, so the page is current when More settings opens it.
-final tailscalePageProvider =
-    NotifierProvider<TailscalePageController, TailscaleState>(
-      TailscalePageController.new,
-    );
-
-final class TailscalePageController extends Notifier<TailscaleState> {
-  late LocalApi _api;
-
-  @override
-  TailscaleState build() {
-    _api = ref.watch(localApiProvider);
-    final timer = Timer.periodic(pageRefreshEvery, (_) => unawaited(refresh()));
-    ref.onDispose(timer.cancel);
-    unawaited(refresh());
-    return const TailscaleState();
-  }
-
-  /// Takes what the tile read.
-  void take(TailscaleState read) {
-    if (read.tailnet != null || read.unreachable) {
-      state = TailscaleState(
-        tailnet: read.tailnet,
-        unreachable: read.unreachable,
-      );
-    }
-  }
-
-  Future<void> refresh() async {
-    try {
-      final status = await _api.status();
-      final prefs = await _api.prefs();
-      if (!ref.mounted) return;
-      state = TailscaleState(tailnet: Tailnet.parse(status, prefs));
-    } on Object catch (error) {
-      debugPrint('Tailscale: reading the status for Settings failed: $error');
-      if (ref.mounted) state = const TailscaleState(unreachable: true);
-    }
+    state = (pending: null, problem: problem);
   }
 }

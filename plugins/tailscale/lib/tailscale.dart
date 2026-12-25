@@ -63,7 +63,7 @@ final class TailscaleTile implements ShellQuickTile, ShellQuickTileDetail {
 
   @override
   void activate(WidgetRef ref) {
-    unawaited(ref.read(tailscaleProvider.notifier).toggle());
+    unawaited(ref.read(tailscaleChangesProvider.notifier).toggle());
   }
 
   @override
@@ -72,7 +72,7 @@ final class TailscaleTile implements ShellQuickTile, ShellQuickTileDetail {
 
   @override
   void activateDetailRow(WidgetRef ref, String row) {
-    final controller = ref.read(tailscaleProvider.notifier);
+    final controller = ref.read(tailscaleChangesProvider.notifier);
     final tailnet = ref.read(tailscaleProvider).tailnet;
     if (row == lanChange) {
       unawaited(controller.setAllowLan(!(tailnet?.allowLan ?? false)));
@@ -108,10 +108,10 @@ final class TailscaleSettings
     ProviderScope.containerOf(
       context,
       listen: false,
-    ).read(tailscalePageProvider),
+    ).read(tailscaleBusProvider),
   );
 
   @override
   List<SettingsRow> watchRows(BuildContext context, WidgetRef ref) =>
-      tailscaleSettingsRows(ref.watch(tailscalePageProvider));
+      tailscaleSettingsRows(ref.watch(tailscaleBusProvider));
 }

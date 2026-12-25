@@ -1,7 +1,7 @@
 import 'package:denial_flutter_sdk/plugin_settings.dart';
 
 import 'tailnet.dart';
-import 'tailscale_controller.dart';
+import 'tailscale_bus.dart';
 
 /// The plugin's page in Settings, as `QuickTileDetail.settingsPageId` names
 /// it.
@@ -22,7 +22,7 @@ SettingsRow _line(String id, String label, String value, {String note = ''}) =>
 
 /// The page's rows for [state]: the connection, the account and this
 /// device, as tailscaled reports them.
-List<SettingsRow> tailscaleSettingsRows(TailscaleState state) {
+List<SettingsRow> tailscaleSettingsRows(TailscaleRead state) {
   final tailnet = state.tailnet;
   final device = tailnet?.device;
   final addresses = device?.addresses ?? const <String>[];
@@ -55,7 +55,7 @@ List<SettingsRow> tailscaleSettingsRows(TailscaleState state) {
   ];
 }
 
-String _status(TailscaleState state) {
+String _status(TailscaleRead state) {
   if (state.unreachable) return 'Not running';
   return switch (state.tailnet?.backend) {
     null => 'Loading…',

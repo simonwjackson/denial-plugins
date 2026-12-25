@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tailscale/src/local_api.dart';
 import 'package:tailscale/src/settings_rows.dart';
+import 'package:tailscale/src/tailscale_bus.dart';
 import 'package:tailscale/src/tailscale_controller.dart';
 import 'package:tailscale/tailscale.dart';
 
@@ -87,11 +88,11 @@ void main() {
 
     // A change through the tile reaches the page at once.
     await tester.runAsync(
-      () => container.read(tailscaleProvider.notifier).useExitNode('nAKA'),
+      () => container.read(tailscaleChangesProvider.notifier).useExitNode('nAKA'),
     );
     await settle(tester, () => shows('Exit node: aka'));
     await tester.runAsync(
-      () => container.read(tailscaleProvider.notifier).toggle(),
+      () => container.read(tailscaleChangesProvider.notifier).toggle(),
     );
     await settle(tester, () => shows('Status: Disconnected'));
     expect(shows('Exit node: —'), isTrue);
@@ -101,13 +102,13 @@ void main() {
   test(
     'every row is a choice with nothing to pick, so a tap saves nothing',
     () {
-      for (final row in tailscaleSettingsRows(const TailscaleState())) {
+      for (final row in tailscaleSettingsRows(const TailscaleRead())) {
         expect(row.option, isA<ChoiceOption>());
         expect(row.choices, isEmpty);
         expect(row.option.id, startsWith('tailscale.info.'));
       }
       final ids = {
-        for (final row in tailscaleSettingsRows(const TailscaleState()))
+        for (final row in tailscaleSettingsRows(const TailscaleRead()))
           row.option.id,
       };
       expect(ids, hasLength(6));
@@ -115,7 +116,7 @@ void main() {
   );
 
   test('without tailscaled the page says it is not running', () {
-    final rows = tailscaleSettingsRows(const TailscaleState(unreachable: true));
+    final rows = tailscaleSettingsRows(const TailscaleRead(unreachable: true));
     expect(rows.first.option.initial, 'Not running');
     expect(
       rows.skip(1).map((row) => row.option.initial),

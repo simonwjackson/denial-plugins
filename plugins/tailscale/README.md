@@ -53,16 +53,22 @@ tap opens an empty list, and nothing is saved.
 ## How it works
 
 The plugin talks to tailscaled's local API on its socket, the same API the
-`tailscale` command uses. It reads `status` and `prefs` while quick
-settings is open: at once, every 5 seconds, and after each change. A change
+`tailscale` command uses. The tile, its panel and the Settings page share
+one `watch-ipn-bus` stream (mask 270: the current state, prefs and netmap,
+then their changes, netmap changes at most every 3 seconds). The plugin
+reads `status` and `prefs` when the stream opens and again only when a
+notification changes the state, the prefs or the netmap. While nothing
+changes it sets no timer and makes no request. When tailscaled restarts
+or its socket goes away, it tries again after 1 second, doubling the wait
+up to 60 seconds. The stream closes when nothing shows Tailscale. A change
 is one `PATCH prefs` with masked prefs: `WantRunning` for the tap,
 `ExitNodeID` (and an empty `ExitNodeIP` and `AutoExitNode`) for an exit
 node, `ExitNodeAllowLANAccess` for LAN access. Tailscale keeps every
 choice; the plugin saves nothing.
 
-The Settings page reads the status again every 30 seconds, and takes each
-read the tile makes while quick settings is open. The shell gives Settings
-the page again when a value changes.
+The shell gives Settings the page again when a value changes. As the
+shell keeps the page, the stream stays open while the shell runs; an idle
+stream costs no wakeups.
 
 | Contract | Class |
 | --- | --- |
