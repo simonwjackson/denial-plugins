@@ -22,6 +22,10 @@ jobs:
         with:
           path: ~/.cache/denial-sdk
           key: denial-sdk-${{ hashFiles('tools/denial-sdk') }}
+          # packages.denialwm.org keeps only recent releases: 0.7.4's kit is
+          # gone from it, so a changed tools/denial-sdk starts from the last
+          # cache, whose kit archive setup checks by hash and keeps.
+          restore-keys: denial-sdk-
       - run: tools/denial-sdk setup ~/.cache/denial-sdk
       - run: tools/denial-sdk check ~/.cache/denial-sdk plugins/*/
 
