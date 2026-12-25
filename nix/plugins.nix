@@ -18,4 +18,9 @@
     quickTiles = [ "SilentModeTile()" ];
     statusMarks = [ "SilentModeMark()" ];
   };
+  # TailscaleTile is also a ShellQuickTileDetail (its long-press panel),
+  # which is no contribution kind: the shell asks each tile for it.
+  tailscale = {
+    quickTiles = [ "TailscaleTile()" ];
+  };
 }

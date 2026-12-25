@@ -43,6 +43,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
 | 🧪 | [Dark mode](plugins/dark_mode): a tile that switches the dark and light look, and a sunset-to-sunrise schedule; the schedule needs the `denial-dark-mode` service (flake module `nixosModules.dark-mode`) |
 | 🧪 | [Silent mode](plugins/silent_mode): a tile and a status-bar mark for the RedMagic 11 Pro's quiet fan; needs a Denial with `ShellStatusMark` |
+| 🧪 | [Tailscale](plugins/tailscale): a tile that connects and disconnects Tailscale, and a hold panel that picks the exit node; the panel needs a Denial with `ShellQuickTileDetail` |
 | 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
 
 ## Docs
@@ -57,5 +58,6 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 
 - Targets Denial 0.7.4 (Flutter 3.50.3). A new Denial needs new pins in `tools/denial-sdk`.
 - `tools/denial-sdk` adds `status_bar.dart` (`ShellStatusMark`) from denialwm/denial's main (6e786221) to the release SDK, for Silent mode.
+- `tools/denial-sdk` also adds `quick_tile_detail.dart` (`ShellQuickTileDetail`) from recompithecus/denial's `local/quick-tile-detail` to the release SDK, for Tailscale's panel.
 - CI tests on public Flutter with Denial's framework put in. It does not build a shell.
 - MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.

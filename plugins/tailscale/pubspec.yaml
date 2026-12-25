@@ -1,0 +1,32 @@
+name: tailscale
+description: A quick-settings tile that connects and disconnects Tailscale, with a panel that picks the exit node.
+publish_to: none
+version: 0.0.0
+environment:
+  sdk: ^3.13.0
+  flutter: 3.50.3
+dependencies:
+  # Supplied by Denial: Plugin Manager or the Nix shell build supplies the
+  # installed pair; for local checks, pubspec_overrides.yaml (git-ignored,
+  # written by tools/denial-sdk). ShellQuickTileDetail
+  # (quick_tile_detail.dart) is in no Denial release: it is the branch
+  # local/quick-tile-detail of recompithecus/denial.
+  denial_sdk: '0.0.0'
+  denial_flutter_sdk: '0.0.0'
+  # Both are in Denial's dart_shell/pubspec.lock at these versions, so the
+  # offline Nix shell build needs no new hosted package.
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.3.2
+  material_ui: ^1.14.0
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+denial_plugin:
+  schema: 1
+  name: Tailscale
+  provides:
+    - contract: package:denial_flutter_sdk/dashboard.dart#ShellQuickTile
+      count: 1

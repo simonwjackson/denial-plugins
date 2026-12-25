@@ -29,7 +29,12 @@ engine_revision=95122026668d749d712dbdb069255e7385e5029f
 # denial_flutter_sdk so silent_mode can be analyzed and tested.
 status_bar_url=https://raw.githubusercontent.com/denialwm/denial/6e786221e8f3beb95baacf7aac3337995ffccd79/packages/denial_flutter_sdk/lib/status_bar.dart
 status_bar_sha256=41980dacb549ddb22019edca6579151a30ba6027396dcc4b3c8e433a211f9ae1
-stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256}"
+# ShellQuickTileDetail, which no Denial release has: the SDK library from
+# recompithecus/denial's local/quick-tile-detail (80b2c49e), added to the
+# kit's denial_flutter_sdk so tailscale's panel can be analyzed and tested.
+quick_tile_detail_url=https://raw.githubusercontent.com/recompithecus/denial/80b2c49eb6a8737ed70f3d63fbde77a74059f7fc/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
+quick_tile_detail_sha256=7f5e9b0a94492b967c82c0167634b28c58e35d8350a74d4f1878577b248f9b9f
+stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256} quick-tile-detail ${quick_tile_detail_sha256}"
 
 wrap=()
 if [ -n "${DENIAL_SDK_WRAP:-}" ]; then
@@ -86,6 +91,12 @@ overlay() {
     curl -fsSL -o "$status_bar" "$status_bar_url"
     echo "$status_bar_sha256  $status_bar" | sha256sum -c --status ||
       die "status_bar.dart: SHA-256 does not match"
+  fi
+  local detail=$kit/runtime/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
+  if [ ! -e "$detail" ]; then
+    curl -fsSL -o "$detail" "$quick_tile_detail_url"
+    echo "$quick_tile_detail_sha256  $detail" | sha256sum -c --status ||
+      die "quick_tile_detail.dart: SHA-256 does not match"
   fi
   chmod -R u+w "$flutter/packages" "$flutter/bin/cache/pkg"
 }

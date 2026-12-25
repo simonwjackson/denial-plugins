@@ -6,3 +6,5 @@ plugins:
     path: plugins/dark_mode
 # silent_mode is not listed: it needs ShellStatusMark, which no Denial
 # release has yet (plugins/silent_mode/README.md).
+# tailscale is not listed either: its panel needs ShellQuickTileDetail, which
+# no Denial release has (plugins/tailscale/README.md).
