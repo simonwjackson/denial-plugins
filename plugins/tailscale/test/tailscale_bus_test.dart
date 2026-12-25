@@ -185,7 +185,14 @@ void main() {
     expect(daemon.openBuses, 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await settle(tester, () => daemon.openBuses == 0);
+    // The fake notices a client that left when it next writes to it.
+    for (var i = 0; i < 100 && daemon.openBuses > 0; i++) {
+      await tester.runAsync(() async {
+        await daemon.notify({'Engine': <String, Object?>{}});
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+    }
+    expect(daemon.openBuses, 0);
     container.dispose();
     await tester.runAsync(daemon.stop);
   });

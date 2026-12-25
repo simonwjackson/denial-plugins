@@ -92,7 +92,12 @@ void main() {
   }
 
   /// The tile reads [subtitle] and no change is on its way.
-  bool ready(String subtitle) => shows('subtitle: $subtitle') && shows('idle');
+  /// The stream can show a change before the change itself finishes, so
+  /// this also waits until no change is on its way.
+  bool ready(String subtitle) =>
+      shows('subtitle: $subtitle') &&
+      shows('idle') &&
+      container.read(tailscaleChangesProvider).pending == null;
 
   Future<void> stop(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());

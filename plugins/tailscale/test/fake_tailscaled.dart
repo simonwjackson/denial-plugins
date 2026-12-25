@@ -127,8 +127,13 @@ final class FakeTailscaled {
       'Engine': null,
       ...notify,
     });
-    bus.write('$line\n');
-    await bus.flush();
+    try {
+      bus.write('$line\n');
+      await bus.flush();
+    } on Object {
+      // The client went away: the stream is gone.
+      _buses.remove(bus);
+    }
   }
 
   /// A change made elsewhere, as by the tailscale command.
