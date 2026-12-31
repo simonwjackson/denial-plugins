@@ -20,8 +20,8 @@
     quickTiles = [ "DarkModeTile()" ];
     settingsPages = [ "DarkModeSettings()" ];
   };
-  silent_mode = {
-    quickTiles = [ "SilentModeTile()" ];
+  power = {
+    quickTiles = [ "PowerTile()" ];
     statusMarks = [ "SilentModeMark()" ];
   };
   # TailscaleTile is also a ShellQuickTileDetail (its long-press panel),

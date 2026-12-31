@@ -42,7 +42,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | --- | --- |
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
 | 🧪 | [Dark mode](plugins/dark_mode): a tile that switches the dark and light look, and a sunset-to-sunrise schedule; the schedule needs the `denial-dark-mode` service (flake module `nixosModules.dark-mode`) |
-| 🧪 | [Silent mode](plugins/silent_mode): a tile and a status-bar mark for the RedMagic 11 Pro's quiet fan; needs a Denial with `ShellStatusMark` |
+| 🧪 | [Power](plugins/power): five levels with CPU and GPU limits and a separate Silent switch on phones with fan control |
 | 🧪 | [Tailscale](plugins/tailscale): a tile that connects and disconnects Tailscale, a hold panel that picks the exit node, and a read-only page in Settings; needs a Denial with `ShellQuickTileDetail` and `ShellLiveSettingsPage` |
 | 🧪 | [Builds](plugins/builds): a tile that switches this device on or off as a build machine, a hold panel that says why nothing starts, and a page in Settings with its rules; needs the build launcher `forgerie-launch` and a Denial with `SettingsSwitch` |
 | 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
@@ -58,6 +58,6 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 ## Notes
 
 - Tests run on Denial 0.7.4's Flutter framework (3.50.3) with the SDK named below. A new Denial needs new pins in `tools/denial-sdk`.
-- `tools/denial-sdk` takes the SDK from recompithecus/denial's `scratch/live-option-rows`, the commit made for Simon's devices. It has what no Denial release has: `ShellStatusMark` (Silent mode), `ShellQuickTileDetail` and `ShellLiveSettingsPage` (Tailscale, Builds), `SettingsSwitch` and `SettingsChoice` (Builds).
+- `tools/denial-sdk` takes the SDK from recompithecus/denial's `scratch/live-option-rows`, the commit made for Simon's devices. It has what no Denial release has: `ShellStatusMark` (Power also needs `ShellQuickTileRange` from the device fork), `ShellQuickTileDetail` and `ShellLiveSettingsPage` (Tailscale, Builds), `SettingsSwitch` and `SettingsChoice` (Builds).
 - CI tests on public Flutter with Denial's framework put in. It does not build a shell.
 - MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.

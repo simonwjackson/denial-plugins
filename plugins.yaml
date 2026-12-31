@@ -4,8 +4,8 @@ plugins:
     path: plugins/caffeine
   - git: https://github.com/simonwjackson/denial-plugins.git
     path: plugins/dark_mode
-# silent_mode is not listed: it needs ShellStatusMark, which no Denial
-# release has yet (plugins/silent_mode/README.md).
+# power is not listed: it needs ShellQuickTileRange, which no Denial
+# release has yet (plugins/power/README.md).
 # tailscale is not listed either: its panel needs ShellQuickTileDetail, which
 # no Denial release has (plugins/tailscale/README.md).
 # builds is not listed either: its page needs SettingsSwitch, which no Denial
