@@ -1,0 +1,43 @@
+diff --git a/packages/denial_flutter_sdk/lib/dashboard.dart b/packages/denial_flutter_sdk/lib/dashboard.dart
+index 75c9722926567a59dd8f67c3ec4563ccb0383d69..b088b5dd5f2472ade5cf76561814c31799dd1941 100644
+--- a/packages/denial_flutter_sdk/lib/dashboard.dart
++++ b/packages/denial_flutter_sdk/lib/dashboard.dart
+@@ -29,6 +29,38 @@ abstract interface class ShellQuickTile {
+   void activate(WidgetRef ref);
+ }
+
++/// A [ShellQuickTile] can also implement this to show a tall stepped slider.
++/// Taps and drags select a step instead of calling [ShellQuickTile.activate].
++/// A long press still opens the [ShellQuickTilePanel], if supplied.
++abstract interface class ShellQuickTileRange {
++  /// The zero-based step, or null while loading.
++  int? watchStep(WidgetRef ref);
++
++  /// The positive number of steps. The first fills 1 / stepCount of the bar.
++  int get stepCount;
++
++  /// Select a zero-based step below [stepCount].
++  void setStep(WidgetRef ref, int step);
++}
++
++/// A panel of its own for a [ShellQuickTile], which a long press on the tile
++/// opens. The tile's class implements both; without this a long press does
++/// nothing.
++///
++/// It looks, moves and closes as the shell's own panels, such as Wi-Fi's. The
++/// shade opens over the lock screen too, and so does the panel: show nothing
++/// there that only the user may see.
++abstract interface class ShellQuickTilePanel {
++  /// What stands at the top of the panel, in the user's language.
++  String panelTitle(BuildContext context);
++
++  /// The panel's content below its title, as wide as the panel and as tall as
++  /// it wants: the shell scrolls what does not fit. The shell builds it only
++  /// while the panel is open. [close] closes the panel, for instance before
++  /// the content opens an application.
++  Widget buildPanel(BuildContext context, {required VoidCallback close});
++}
++
+ /// A colour on a tile's glyph for something that waits for the user. It says
+ /// nothing about whether the tile is on: that is [QuickTileState.active].
+ enum QuickTileTint {

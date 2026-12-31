@@ -1,8 +1,8 @@
 # Add a plugin
 
 Each plugin is its own Dart package in `plugins/<package_name>/`. This page
-starts a desktop widget with its own page in Settings. The API is Denial
-0.7.4's; Denial's
+starts a desktop widget with its own page in Settings. This example uses Denial
+0.7.4's API; Denial's
 [plugin guide](https://github.com/denialwm/denial/blob/v0.7.4/docs/PLUGIN_DEVELOPMENT.md)
 has the rest.
 
@@ -159,6 +159,10 @@ On an x86_64 Linux machine (on NixOS, set `DENIAL_SDK_WRAP=steam-run`):
 tools/denial-sdk setup ~/.cache/denial-sdk
 tools/denial-sdk check ~/.cache/denial-sdk plugins/desk_note
 ```
+
+`setup` can start with an empty directory. It uses the official GitHub release
+archive and the [fleet SDK patch](../tools/fleet-sdk.patch). Run it again if
+the SDK pin or patch changes. CI includes both files in its cache key.
 
 `check` writes a git-ignored `pubspec_overrides.yaml` that points at the SDK,
 then formats, analyzes and runs `test/`. Keep logic in plain Dart classes

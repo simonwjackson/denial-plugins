@@ -58,6 +58,6 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 ## Notes
 
 - Tests run on Denial 0.7.4's Flutter framework (3.50.3) with the SDK named below. A new Denial needs new pins in `tools/denial-sdk`.
-- `tools/denial-sdk` takes the SDK from recompithecus/denial's `scratch/live-option-rows`, the commit made for Simon's devices. It has what no Denial release has: `ShellStatusMark` (Power also needs `ShellQuickTileRange` from the device fork), `ShellQuickTileDetail` and `ShellLiveSettingsPage` (Tailscale, Builds), `SettingsSwitch` and `SettingsChoice` (Builds).
+- `tools/denial-sdk` downloads the [official 0.7.4 kit](https://github.com/denialwm/denial/releases/tag/v0.7.4) and checks its SHA-256. It uses the SDK from [recompithecus/denial at e2eaad48](https://github.com/recompithecus/denial/commit/e2eaad48e67e1144672c5bad2bb119e058b01589) plus [the fleet SDK patch](tools/fleet-sdk.patch). This adds `ShellQuickTileRange` and `ShellQuickTilePanel` while keeping Detail and Tint. Setup checks the patched package against the Git tree from `04d6256d`.
 - CI tests on public Flutter with Denial's framework put in. It does not build a shell.
 - MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.
