@@ -175,8 +175,9 @@ Object? checked(String key, String value, int coresMax) {
       return jsonDecode(value);
     case 'cores':
       final cores = int.tryParse(value) ?? 0;
-      if (cores < 1 || cores > coresMax)
+      if (cores < 1 || cores > coresMax) {
         refuseChange('use 1 to $coresMax cores');
+      }
       return cores;
     case 'off_after_min':
       return value == 'never' ? null : int.parse(value);
