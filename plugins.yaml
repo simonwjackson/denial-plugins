@@ -8,3 +8,5 @@ plugins:
 # release has yet (plugins/silent_mode/README.md).
 # tailscale is not listed either: its panel needs ShellQuickTileDetail, which
 # no Denial release has (plugins/tailscale/README.md).
+# builds is not listed either: its page needs SettingsSwitch, which no Denial
+# release has (plugins/builds/README.md).

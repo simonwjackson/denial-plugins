@@ -6,6 +6,12 @@
 # check in flake.nix compares these lists with the `provides` in each
 # pubspec.yaml, so the two cannot drift apart.
 {
+  # BuildsTile is also a ShellQuickTileDetail (its long-press panel), which
+  # is no contribution kind: the shell asks each tile for it.
+  builds = {
+    quickTiles = [ "BuildsTile()" ];
+    settingsPages = [ "BuildsSettings()" ];
+  };
   caffeine = {
     quickTiles = [ "CaffeineTile()" ];
     settingsPages = [ "CaffeineSettings()" ];
