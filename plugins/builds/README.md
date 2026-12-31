@@ -36,9 +36,9 @@ A battery that is too hot always pauses builds. That is no option.
 
 ## What it needs
 
-- **`forgerie-launch`** on the shell's `PATH`, with `switch watch --json`,
-  `switch set` and `accept`. `DENIAL_BUILDS_LAUNCHER` in the shell's
-  environment names another program.
+- **A running `forgerie-launch` with switch support**. Builds connects to
+  `$HOME/.local/state/forgerie-launch/socket`. Set `FORGERIE_LAUNCH_DIR`
+  in both environments to use another directory.
 - **A Denial with `SettingsSwitch` and `SettingsChoice`** (live rows whose
   value the plugin keeps), `ShellLiveSettingsPage` and
   `ShellQuickTileDetail`. No Denial release has them: they are branches of
@@ -52,11 +52,11 @@ A battery that is too hot always pauses builds. That is no option.
 ## How it works
 
 The launcher's values have one home, the launcher. The tile, the panel and the
-page read one `forgerie-launch switch watch --json`, which prints a line at
-once and one at each change, so nothing polls. A tap runs
-`forgerie-launch accept auto` or `accept off`; a row runs
-`forgerie-launch switch set KEY VALUE`. The new value then comes back on the
-stream, the same way as a change from the Queue page.
+page share one `switchview` subscription. The launcher sends a line at
+once and one at each change, so nothing polls. A tap sends `accept` and a
+row sends `switchset` over the same Unix socket, each on a new connection.
+The new value then comes back on the stream, the same way as a change from
+the Queue page.
 
 Denial's ordinary settings rows would save each value in Denial's settings
 document as well. The page has none of them: a press on a `SettingsSwitch` or
@@ -74,8 +74,8 @@ changes.
 
 ## Tests
 
-`test/launcher_program.dart` is a small launcher that speaks the same
-commands. The tests compile it and run it as a program:
+`test/launcher_here.dart` serves a private Unix socket for each test.
+The socket check also rejects child process calls in the plugin.
 
 ```sh
 tools/denial-sdk check ~/.cache/denial-sdk plugins/builds

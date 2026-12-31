@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:builds/src/launcher.dart';
+import 'package:builds/src/launcher_socket.dart';
 
-/// `launcher_program.dart` with a folder of a test's own: what it was asked, and
-/// changes from outside, as the Queue page makes them.
+/// A private launcher socket for each test.
 final class LauncherHere {
   LauncherHere._(this._dir);
 
@@ -40,80 +39,153 @@ final class LauncherHere {
     final here = LauncherHere._(
       await Directory.systemTemp.createTemp('builds-launcher'),
     );
-    File(here.program).writeAsStringSync(
-      '#!/bin/sh\nexec "${await _compiled}" "${here._dir.path}" "\$@"\n',
+    here._server = await ServerSocket.bind(
+      InternetAddress(here.path, type: InternetAddressType.unix),
+      0,
     );
-    await Process.run('chmod', ['+x', here.program]);
+    here._server.listen(here._serve);
     here.change(change);
     return here;
   }
 
-  /// The program, compiled once for each test file.
-  static final Future<String> _compiled = _compile();
+  late final ServerSocket _server;
+  final _watchers = <Socket>{};
+  bool _stopped = false;
+  String? _refusal;
+  String get path => '${_dir.path}/socket';
+  Launcher get launcher => Launcher(path);
+  Json state = line;
+  Json get options => state['options']! as Json;
+  final asked = <List<String>>[];
 
-  static Future<String> _compile() async {
-    final folder = await Directory.systemTemp.createTemp('builds-program');
-    final root = Platform.environment['FLUTTER_ROOT'];
-    final done = await Process.run(
-      root == null ? 'dart' : '$root/bin/cache/dart-sdk/bin/dart',
-      [
-        'compile',
-        'exe',
-        '-o',
-        '${folder.path}/launcher',
-        'test/launcher_program.dart',
-      ],
-    );
-    if (done.exitCode != 0) throw StateError('${done.stdout}${done.stderr}');
-    return '${folder.path}/launcher';
+  void _serve(Socket socket) {
+    socket.done.ignore();
+    if (_stopped) return socket.destroy();
+    socket
+        .cast<List<int>>()
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(
+          (line) {
+            final message = jsonDecode(line);
+            if (message case {'do': 'switchview', 'watch': true}) {
+              _watchers.add(socket);
+              socket.writeln(jsonEncode(state));
+              return;
+            }
+            final words = switch (message) {
+              {'do': 'accept', 'on': null, 'text': null} => ['accept', 'auto'],
+              {'do': 'accept', 'on': false, 'text': null} => ['accept', 'off'],
+              {
+                'do': 'switchset',
+                'key': final String key,
+                'value': final String value,
+              } =>
+                ['switch', 'set', key, value],
+              _ => throw StateError('unexpected request: $message'),
+            };
+            asked.add(words);
+            try {
+              if (_refusal != null) refuseChange(_refusal!);
+              _apply(words);
+              socket.writeln(
+                jsonEncode({'event': 'done', 'said': 'ok', 'id': null}),
+              );
+            } on FormatException catch (error) {
+              socket.writeln(
+                jsonEncode({'event': 'refused', 'why': error.message}),
+              );
+            }
+          },
+          onDone: () {
+            _watchers.remove(socket);
+            socket.destroy();
+          },
+        );
   }
 
-  String get program => '${_dir.path}/forgerie-launch';
-
-  Launcher get launcher => Launcher(program);
-
-  File _file(String name) => File('${_dir.path}/$name');
-
-  Map<String, Object?> get state => switch (_file('state.json')) {
-    final file when file.existsSync() =>
-      jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
-    _ => line,
-  };
-
-  Map<String, Object?> get options => state['options']! as Map<String, Object?>;
-
-  /// Something changes on the machine: its power, a build, its network.
-  void change(Map<String, Object?> change) {
-    _file('state.new').writeAsStringSync(jsonEncode({...state, ...change}));
-    _file('state.new').renameSync(_file('state.json').path);
+  void change(Json change) {
+    state = {...state, ...change};
+    for (final socket in _watchers.toList()) {
+      socket.writeln(jsonEncode(state));
+    }
   }
 
-  /// A change through the launcher that this plugin did not ask for.
-  Future<void> fromQueuePage(List<String> words) async {
-    final before = _file('asked').existsSync()
-        ? _file('asked').readAsStringSync()
-        : '';
-    final done = await Process.run(program, words);
-    if (done.exitCode != 0) throw StateError('${done.stderr}');
-    _file('asked').writeAsStringSync(before);
+  Future<void> fromQueuePage(List<String> words) async => _apply(words);
+
+  void _apply(List<String> words) {
+    final next = switch (words) {
+      ['accept', final set && ('on' || 'off' || 'auto')] => {
+        ...state,
+        'set': set,
+      },
+      ['switch', 'set', final key, final value] => {
+        ...state,
+        'options': {
+          ...state['options']! as Json,
+          key: checked(key, value, state['cores_max']! as int),
+        },
+      },
+      _ => refuseChange('see forgerie-launch help'),
+    };
+    change(judged(next));
   }
 
-  /// Every command the plugin gave it.
-  List<List<Object?>> get asked => [
-    if (_file('asked').existsSync())
-      for (final line in _file('asked').readAsLinesSync())
-        jsonDecode(line) as List<Object?>,
-  ];
+  void refuse(String why) => _refusal = why;
+  void stop() {
+    _stopped = true;
+    for (final socket in _watchers.toList()) {
+      socket.destroy();
+    }
+    _watchers.clear();
+  }
 
-  void refuse(String why) => _file('refuse').writeAsStringSync(why);
+  void startAgain() => _stopped = false;
+  void uninstall() => File(path).renameSync('$path.away');
+  void install() => File('$path.away').renameSync(path);
+  Future<void> remove() async {
+    stop();
+    await _server.close();
+    await _dir.delete(recursive: true);
+  }
+}
 
-  void stop() => _file('stopped').writeAsStringSync('');
+typedef Json = Map<String, Object?>;
+Never refuseChange(String why) => throw FormatException(why);
 
-  void startAgain() => _file('stopped').deleteSync();
+/// The rules the tests need: the switch, the dock test, then `reason`.
+Json judged(Json state) {
+  if (state['set'] == 'off') {
+    return {...state, 'accepts': false, 'reason': 'switched-off'};
+  }
+  if (state['tested'] != true) {
+    return {...state, 'accepts': false, 'reason': 'not-tested'};
+  }
+  return state['reason'] == 'switched-off'
+      ? {...state, 'accepts': true, 'reason': ''}
+      : state;
+}
 
-  void uninstall() => File(program).renameSync('$program.away');
-
-  void install() => File('$program.away').renameSync(program);
-
-  Future<void> remove() => _dir.delete(recursive: true);
+Object? checked(String key, String value, int coresMax) {
+  switch (key) {
+    case 'charger' || 'dark_or_docked' || 'wifi_only':
+      if (value != 'on' && value != 'off') refuseChange('use on or off');
+      return value == 'on';
+    case 'wifi':
+      return jsonDecode(value);
+    case 'cores':
+      final cores = int.tryParse(value) ?? 0;
+      if (cores < 1 || cores > coresMax)
+        refuseChange('use 1 to $coresMax cores');
+      return cores;
+    case 'off_after_min':
+      return value == 'never' ? null : int.parse(value);
+    case 'at_off':
+      if (!const ['stop', 'pause', 'finish'].contains(value)) {
+        refuseChange('use stop, pause or finish');
+      }
+      return value;
+    default:
+      refuseChange('unknown switch setting');
+  }
 }

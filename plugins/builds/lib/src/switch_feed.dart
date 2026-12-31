@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -16,14 +15,13 @@ const reconnectMax = Duration(seconds: 60);
 
 /// This device's build switch for the tile, its panel and the Settings page:
 /// one `switch watch` for all of them. The launcher prints a line at each
-/// change, so nothing here polls and nothing is kept. The program ends when
+/// change, so nothing here polls and nothing is kept. The socket closes when
 /// nothing watches.
 final switchFeedProvider =
     NotifierProvider.autoDispose<SwitchFeed, LauncherState>(SwitchFeed.new);
 
 final class SwitchFeed extends Notifier<LauncherState> {
   late Launcher _launcher;
-  Process? _process;
   StreamSubscription<String>? _lines;
   Timer? _retry;
   Duration _wait = reconnectFirst;
@@ -34,7 +32,7 @@ final class SwitchFeed extends Notifier<LauncherState> {
     _launcher = ref.watch(launcherProvider);
     _closed = false;
     ref.onDispose(_close);
-    unawaited(_open());
+    _open();
     return const LauncherAsked();
   }
 
@@ -43,30 +41,16 @@ final class SwitchFeed extends Notifier<LauncherState> {
     if (_retry == null) return;
     _retry!.cancel();
     _wait = reconnectFirst;
-    unawaited(_open());
+    _open();
   }
 
-  Future<void> _open() async {
+  void _open() {
     _retry = null;
-    try {
-      final process = await _launcher.watch();
-      if (_closed) {
-        process.kill();
-        return;
-      }
-      _process = process;
-      unawaited(process.stderr.drain<void>().catchError((Object _) {}));
-      _lines = process.stdout
-          .transform(const Utf8Decoder(allowMalformed: true))
-          .transform(const LineSplitter())
-          .listen(
-            _heard,
-            onError: (Object error) => _lost('$error'),
-            onDone: () => _lost('it stopped'),
-          );
-    } on ProcessException catch (error) {
-      _lost(error.message);
-    }
+    _lines = _launcher.watch().listen(
+      _heard,
+      onError: (Object error) => _lost('$error'),
+      onDone: () => _lost('it stopped'),
+    );
   }
 
   void _heard(String line) {
@@ -86,7 +70,7 @@ final class SwitchFeed extends Notifier<LauncherState> {
     _end();
     debugPrint('Builds: the launcher: $why; again in ${_wait.inSeconds} s');
     state = const LauncherGone();
-    _retry = Timer(_wait, () => unawaited(_open()));
+    _retry = Timer(_wait, _open);
     _wait = Duration(
       milliseconds: math.min(
         _wait.inMilliseconds * 2,
@@ -98,8 +82,6 @@ final class SwitchFeed extends Notifier<LauncherState> {
   void _end() {
     unawaited(_lines?.cancel());
     _lines = null;
-    _process?.kill();
-    _process = null;
   }
 
   void _close() {
