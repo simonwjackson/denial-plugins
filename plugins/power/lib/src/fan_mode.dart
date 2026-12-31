@@ -4,6 +4,8 @@ import 'package:dbus/dbus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'bus_lifecycle.dart';
+
 /// The fan mode service (nixos-nx809j's nx809j-fan-mode) on the system bus.
 const fanModeName = 'org.nx809j.FanMode';
 const fanModeInterface = 'org.nx809j.FanMode';
@@ -51,7 +53,7 @@ FanMode fanModeOf(String value) => switch (value) {
   _ => FanModeUnavailable(StateError('unknown fan mode "$value"')),
 };
 
-/// Whether [mode] counts as silent for the tile and the status mark: a
+/// Whether [mode] counts as silent for the switch and the status mark: a
 /// toggle shows its old mode until the service answers.
 bool isSilent(FanMode mode) => switch (mode) {
   FanModeSilent() => true,
@@ -66,50 +68,37 @@ final fanModeBusProvider = Provider<DBusClient Function()>(
 );
 
 /// The fan mode for the life of the shell. The service holds the state;
-/// this follows it, so the tile, the status mark and the game slider agree.
+/// this follows it, so the switch, the status mark and the game slider agree.
 final fanModeProvider = NotifierProvider<FanModeController, FanMode>(
   FanModeController.new,
 );
 
 final class FanModeController extends Notifier<FanMode> {
-  late DBusClient _bus;
   late DBusRemoteObject _service;
 
   @override
   FanMode build() {
-    _bus = ref.read(fanModeBusProvider)();
-    _service = DBusRemoteObject(_bus, name: fanModeName, path: fanModePath);
-    final changes = _service.propertiesChanged.listen((signal) {
-      if (signal.propertiesInterface != fanModeInterface) return;
-      final mode = signal.changedProperties['Mode'];
-      if (mode != null) state = fanModeOf(mode.asString());
-    });
-    // A service that starts (again) after the shell asks first.
-    final owners =
-        DBusSignalStream(
-          _bus,
-          sender: 'org.freedesktop.DBus',
-          interface: 'org.freedesktop.DBus',
-          name: 'NameOwnerChanged',
-          signature: DBusSignature('sss'),
-        ).listen((signal) {
-          final [name, _, owner] = signal.values;
-          if (name.asString() != fanModeName) return;
-          if (owner.asString().isEmpty) {
-            state = FanModeUnavailable(StateError('$fanModeName left the bus'));
-          } else {
-            unawaited(_read());
-          }
+    final bus = ref.read(fanModeBusProvider)();
+    _service = DBusRemoteObject(bus, name: fanModeName, path: fanModePath);
+    StreamSubscription<Object?> follow(String name) =>
+        DBusRemoteObject(
+          bus,
+          name: name,
+          path: fanModePath,
+        ).propertiesChanged.listen((signal) {
+          if (signal.propertiesInterface != fanModeInterface) return;
+          final mode = signal.changedProperties['Mode'];
+          if (mode != null) state = fanModeOf(mode.asString());
         });
-    ref.onDispose(() {
-      unawaited(changes.cancel());
-      unawaited(owners.cancel());
-      unawaited(
-        _bus.close().catchError((Object error) {
-          debugPrint('Silent mode: leaving the bus failed: $error');
-        }),
-      );
-    });
+    ref.onDispose(
+      followService(bus, fanModeName, follow, (available) {
+        if (available) {
+          unawaited(_read());
+        } else {
+          state = FanModeUnavailable(StateError('$fanModeName left the bus'));
+        }
+      }),
+    );
     unawaited(_read());
     return const FanModeLoading();
   }
@@ -144,7 +133,7 @@ final class FanModeController extends Notifier<FanMode> {
       if (ref.mounted) state = fanModeOf(reply.values.single.asString());
     } on Object catch (error) {
       debugPrint('Silent mode: Toggle failed: $error');
-      // The service has the mode; the tile stays busy until it answers.
+      // The service has the mode; the switch stays busy until it answers.
       await _read();
     }
   }

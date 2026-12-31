@@ -1,5 +1,5 @@
-name: silent_mode
-description: A quick-settings tile and a status-bar mark for the RedMagic 11 Pro's Silent mode, which holds the fan quiet.
+name: power
+description: Five Power levels with CPU and GPU bounds and an independent Silent switch on supported phones.
 publish_to: none
 version: 0.0.0
 environment:
@@ -8,8 +8,8 @@ environment:
 dependencies:
   # Supplied by Denial: Plugin Manager or the Nix shell build supplies the
   # installed pair; for local checks, pubspec_overrides.yaml (git-ignored,
-  # written by tools/denial-sdk). ShellStatusMark (status_bar.dart) is not
-  # in a Denial release yet: denialwm/denial main since 6e786221 (#474).
+  # written by tools/denial-sdk). Power needs
+  # ShellQuickTileRange in dashboard.dart.
   denial_sdk: '0.0.0'
   denial_flutter_sdk: '0.0.0'
   # All three are in Denial's dart_shell/pubspec.lock at these versions, so the
@@ -24,9 +24,12 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+flutter:
+  uses-material-design: true
+
 denial_plugin:
   schema: 1
-  name: Silent mode
+  name: Power
   provides:
     - contract: package:denial_flutter_sdk/dashboard.dart#ShellQuickTile
       count: 1
