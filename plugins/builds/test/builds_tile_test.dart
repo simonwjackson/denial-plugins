@@ -30,7 +30,7 @@ void main() {
     await tester.runAsync(() => scene.here.fromQueuePage(['accept', 'off']));
     await scene.until(() => scene.reads('Off'));
 
-    // On without the rules, which only the Queue page offers, is on.
+    // The legacy Queue page can also send an explicit on.
     await tester.runAsync(() => scene.here.fromQueuePage(['accept', 'on']));
     await scene.until(() => scene.reads('Ready'));
     expect(scene.shows('lit'), isTrue);
@@ -54,7 +54,7 @@ void main() {
       'accepts': false,
       'reason': 'on-battery',
     });
-    await scene.until(() => scene.reads('On, waits for the charger'));
+    await scene.until(() => scene.reads('On, waits for external power'));
     expect(scene.shows('lit'), isTrue);
 
     scene.here.change({
@@ -92,8 +92,8 @@ void main() {
     await scene.until(() => scene.reads('Unavailable'));
     expect(scene.shows('unlit'), isTrue);
     expect(scene.shows('panel: The build launcher is not running'), isTrue);
-    expect(find.textContaining('Only on the charger'), findsNothing);
-    final answer = await scene.press('charger', 'off');
+    expect(find.textContaining('Cores for builds'), findsNothing);
+    final answer = await scene.press('cores', '2');
     expect(answer.message, 'The build launcher is not running.');
 
     scene.here
@@ -117,13 +117,13 @@ void main() {
     await scene.close();
   });
 
-  testWidgets('before the dock test a tap does nothing', (tester) async {
+  testWidgets('before the heat test a tap does nothing', (tester) async {
     final scene = await Scene.open(tester, {
       'tested': false,
       'accepts': false,
       'reason': 'not-tested',
     });
-    await scene.until(() => scene.reads('Needs its dock test'));
+    await scene.until(() => scene.reads('Needs its heat test'));
     expect(scene.shows('unlit'), isTrue);
     await scene.tap();
     await tester.pump();
@@ -131,8 +131,8 @@ void main() {
     expect(scene.here.asked, isEmpty);
 
     // The rules can be set already.
-    expect((await scene.press('charger', 'off')).message, '');
-    expect(scene.here.options['charger'], false);
+    expect((await scene.press('cores', '2')).message, '');
+    expect(scene.here.options['cores'], 2);
 
     scene.here.change({'tested': true, 'accepts': true, 'reason': ''});
     await scene.until(() => scene.reads('Ready'));

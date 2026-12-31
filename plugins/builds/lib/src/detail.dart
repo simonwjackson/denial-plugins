@@ -28,7 +28,7 @@ QuickTileDetail buildsDetail(
     ),
     LauncherKnown(:final now) => QuickTileDetailMessage(
       icon: switch (now) {
-        BuildSwitch(tested: false) => Icons.dock_rounded,
+        BuildSwitch(tested: false) => Icons.thermostat_rounded,
         BuildSwitch(on: false) => Icons.power_settings_new_rounded,
         BuildSwitch(running: > 0) => buildsIcon,
         BuildSwitch(accepts: true) => Icons.check_circle_outline_rounded,

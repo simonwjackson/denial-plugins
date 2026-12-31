@@ -5,20 +5,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'host.dart';
 
 void main() {
+  testWidgets('start requirements cannot be switched off', (tester) async {
+    final scene = await Scene.open(tester);
+    await scene.until(() => scene.shows('button Add Home'));
+    expect(
+      scene.shows(
+        '! Builds require external power and a listed Wi-Fi network.',
+      ),
+      isTrue,
+    );
+    expect(find.textContaining('Only '), findsNothing);
+    for (final row in ['charger', 'dark_or_docked', 'wifi_only']) {
+      expect(
+        (await scene.press(row, 'off')).outcome,
+        SettingsPressOutcome.refused,
+      );
+    }
+    expect(scene.here.asked, isEmpty);
+    await scene.close();
+  });
+
   testWidgets('each option asks the launcher and shows its answer', (
     tester,
   ) async {
     final scene = await Scene.open(tester);
-    await scene.until(() => scene.shows('Only on the charger: on'));
+    await scene.until(() => scene.shows('button Add Home'));
     for (final (row, action, shown, words) in [
-      ('charger', 'off', 'Only on the charger: off', ['charger', 'off']),
-      (
-        'dark_or_docked',
-        'off',
-        'Only with a dark screen or docked: off',
-        ['dark_or_docked', 'off'],
-      ),
-      ('wifi_only', 'on', 'Only on listed Wi-Fi: on', ['wifi_only', 'on']),
       ('wifi/Home', 'add', 'button Home', ['wifi', '["Home"]']),
       ('cores', '6', 'Cores for builds: 6', ['cores', '6']),
       (
@@ -100,9 +112,7 @@ void main() {
     tester,
   ) async {
     final scene = await Scene.open(tester, {'wifi_now': null});
-    await scene.until(
-      () => scene.shows('! Connect to a network to add it here.'),
-    );
+    await scene.until(() => scene.shows('! Connect to Wi-Fi to add it here.'));
     expect(scene.shows('# Listed Wi-Fi | Not on Wi-Fi now'), isTrue);
     await scene.close();
   });

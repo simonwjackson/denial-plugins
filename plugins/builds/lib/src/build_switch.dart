@@ -11,9 +11,6 @@ enum AtOff { stop, pause, finish }
 @immutable
 final class SwitchOptions {
   const SwitchOptions({
-    required this.charger,
-    required this.darkOrDocked,
-    required this.wifiOnly,
     required this.wifi,
     required this.cores,
     required this.offAfterMinutes,
@@ -21,18 +18,12 @@ final class SwitchOptions {
   });
 
   factory SwitchOptions.parse(Map<String, Object?> json) => SwitchOptions(
-    charger: json['charger']! as bool,
-    darkOrDocked: json['dark_or_docked']! as bool,
-    wifiOnly: json['wifi_only']! as bool,
     wifi: List.unmodifiable((json['wifi']! as List<Object?>).cast<String>()),
     cores: json['cores']! as int,
     offAfterMinutes: json['off_after_min'] as int?,
     atOff: AtOff.values.byName(json['at_off']! as String),
   );
 
-  final bool charger;
-  final bool darkOrDocked;
-  final bool wifiOnly;
   final List<String> wifi;
   final int cores;
 
@@ -97,7 +88,7 @@ final class BuildSwitch {
   final int running;
   final int paused;
 
-  /// The dock test has passed. Until then nothing starts here.
+  /// The heat test has passed. Until then nothing starts here.
   final bool tested;
   final String? wifiNow;
   final int coresMax;

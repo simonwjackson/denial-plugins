@@ -39,7 +39,7 @@ final class SwitchChanges extends Notifier<SwitchTap> {
   SwitchTap build() => const SwitchTap();
 
   /// On by the rules, or off. With no launcher it asks for one again, and
-  /// before the dock test has passed it does nothing.
+  /// before the heat test has passed it does nothing.
   Future<void> toggle() async {
     if (state.pending) return;
     final BuildSwitch now;
@@ -65,18 +65,6 @@ final class SwitchChanges extends Notifier<SwitchTap> {
         : SwitchTap(problem: answer, at: ref.read(switchFeedProvider));
   }
 
-  Future<LauncherAnswer> setCharger(bool on) =>
-      _set('charger', _flag(on), (options) => options.charger == on);
-
-  Future<LauncherAnswer> setDarkOrDocked(bool on) => _set(
-    'dark_or_docked',
-    _flag(on),
-    (options) => options.darkOrDocked == on,
-  );
-
-  Future<LauncherAnswer> setWifiOnly(bool on) =>
-      _set('wifi_only', _flag(on), (options) => options.wifiOnly == on);
-
   Future<LauncherAnswer> setWifi(List<String> names) => _set(
     'wifi',
     jsonEncode(names),
@@ -95,8 +83,6 @@ final class SwitchChanges extends Notifier<SwitchTap> {
 
   Future<LauncherAnswer> setAtOff(AtOff atOff) =>
       _set('at_off', atOff.name, (options) => options.atOff == atOff);
-
-  static String _flag(bool on) => on ? 'on' : 'off';
 
   Future<LauncherAnswer> _set(
     String key,

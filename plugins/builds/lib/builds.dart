@@ -46,7 +46,7 @@ final class BuildsTile implements ShellQuickTile, ShellQuickTileDetail {
         LauncherKnown(:final now) => stateLine(now),
       },
       // Lit is a promise that builds come here once nothing speaks against
-      // it; before the dock test there is none.
+      // it; before the heat test there is none.
       active: switch (launcher) {
         LauncherKnown(:final now) => now.on && now.tested,
         _ => false,

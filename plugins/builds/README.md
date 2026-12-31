@@ -8,8 +8,8 @@ page shows the same switch.
 Tap the tile to switch. On means on by the rules: a build comes here when
 nothing speaks against it. The tile is lit while it is on, and its glyph has
 the accent only while a build may start or runs. Quick settings draws no words
-on a tile; a screen reader hears the state, such as *On, waits for the
-charger*.
+on a tile; a screen reader hears the state, such as *On, waits for external
+power*.
 
 Hold the tile for the panel. It says how the device stands and why, how many
 builds run here, and when it switches off by itself.
@@ -18,19 +18,19 @@ builds run here, and when it switches off by itself.
 
 | Row | Values |
 | --- | --- |
-| Only on the charger | on, off |
-| Only with a dark screen or docked | on, off |
-| Only on listed Wi-Fi | on, off; a network cable always counts |
 | Listed Wi-Fi | the networks, each with Remove, and Add for the one it is on now |
 | Cores for builds | 1 to the cores it has |
 | Switch off by itself | Never, or after 30 minutes to 8 hours |
 | When switched off, a running build | Stops (it starts from the beginning on another machine), pauses, or finishes |
 
+Builds require external power and a listed Wi-Fi network, whether the screen
+is on or off. A wired connection cannot replace Wi-Fi.
+
 A battery that is too hot always pauses builds. That is no option.
 
 | State | What you see |
 | --- | --- |
-| The dock test has not passed | *Needs its dock test*; a tap does nothing, and the rules can be set |
+| The heat test has not passed | *Needs its heat test*; a tap does nothing, and the rules can be set |
 | No launcher | *Unavailable*; a tap asks for it again |
 | The launcher refuses a change | The value stays as it was, with the launcher's reason |
 
@@ -39,14 +39,14 @@ A battery that is too hot always pauses builds. That is no option.
 - **A running `forgerie-launch` with switch support**. Builds connects to
   `$HOME/.local/state/forgerie-launch/socket`. Set `FORGERIE_LAUNCH_DIR`
   in both environments to use another directory.
-- **A Denial with `SettingsSwitch` and `SettingsChoice`** (live rows whose
+- **A Denial with `SettingsChoice`** (live rows whose
   value the plugin keeps), `ShellLiveSettingsPage` and
   `ShellQuickTileDetail`. No Denial release has them: they are branches of
   [recompithecus/denial](https://github.com/recompithecus/denial), the first
   two `local/live-option-rows`.
 - **A Settings that draws those rows**: `local/live-option-rows` of
   [recompithecus/nutus](https://github.com/recompithecus/nutus). An older one
-  that knows plugin buttons shows each switch and choice as a button that
+  that knows plugin buttons shows each choice as a button that
   does the same.
 
 ## How it works
@@ -59,8 +59,8 @@ The new value then comes back on the stream, the same way as a change from
 the Queue page.
 
 Denial's ordinary settings rows would save each value in Denial's settings
-document as well. The page has none of them: a press on a `SettingsSwitch` or
-a `SettingsChoice` comes to the plugin, and nothing is saved in Denial.
+document as well. The page has none of them: a press on a
+`SettingsChoice` comes to the plugin, and nothing is saved in Denial.
 
 When the launcher stops or is not there, the plugin tries again after
 1 second and doubles the wait up to 60 seconds. As the shell keeps the page,

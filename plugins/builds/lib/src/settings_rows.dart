@@ -7,8 +7,8 @@ import 'switch_changes.dart';
 import 'words.dart';
 
 // The page's rows. The launcher keeps every value: each row shows what it
-// last said, and a press asks it for another one (SettingsSwitch and
-// SettingsChoice). Denial's settings document has none of them.
+// last said, and a press asks it for another one. Denial's settings document
+// has none of them.
 
 const buildsName = 'Builds';
 const buildsSettingsPageId = 'builds.settings';
@@ -20,9 +20,6 @@ const _never = 'never';
 const _offAfter = [30, 60, 120, 240, 480];
 
 abstract final class _Row {
-  static const charger = 'charger';
-  static const darkOrDocked = 'dark_or_docked';
-  static const wifiOnly = 'wifi_only';
   static const cores = 'cores';
   static const offAfter = 'off_after_min';
   static const atOff = 'at_off';
@@ -56,27 +53,11 @@ List<SettingsEntry> _rows(BuildSwitch now, String Function(DateTime at) time) {
       'state',
       text: now.tested
           ? '${stateLine(now)}.'
-          : 'No build starts here until this device has passed its test on '
-                'the dock. You can set the rules now.',
+          : '$heatTestNotice You can set the rules now.',
     ),
-    const SettingsHeading('start', label: 'When a build may start'),
-    SettingsSwitch(
-      _Row.charger,
-      label: 'Only on the charger',
-      on: options.charger,
-    ),
-    SettingsSwitch(
-      _Row.darkOrDocked,
-      label: 'Only with a dark screen or docked',
-      on: options.darkOrDocked,
-    ),
-    SettingsSwitch(
-      _Row.wifiOnly,
-      label: 'Only on listed Wi-Fi',
-      description: options.wifiOnly && options.wifi.isEmpty
-          ? 'The list is empty, so builds start on a network cable only.'
-          : 'A network cable always counts.',
-      on: options.wifiOnly,
+    const SettingsNotice(
+      'start',
+      text: 'Builds require external power and a listed Wi-Fi network.',
     ),
     SettingsHeading(
       'networks',
@@ -103,7 +84,7 @@ List<SettingsEntry> _rows(BuildSwitch now, String Function(DateTime at) time) {
     else if (options.wifi.isEmpty)
       const SettingsNotice(
         'networks/none',
-        text: 'Connect to a network to add it here.',
+        text: 'Connect to Wi-Fi to add it here.',
       ),
     const SettingsHeading('building', label: 'Cores and switching off'),
     SettingsChoice(
@@ -196,11 +177,6 @@ Future<LauncherAnswer>? _ask(
   SettingsPress press,
 ) {
   final SettingsPress(:row, :action) = press;
-  final on = switch (action) {
-    SettingsSwitch.turnOn => true,
-    SettingsSwitch.turnOff => false,
-    _ => null,
-  };
   final number = int.tryParse(action);
   if (row.startsWith(_Row.network)) {
     final name = Uri.decodeComponent(row.substring(_Row.network.length));
@@ -215,9 +191,6 @@ Future<LauncherAnswer>? _ask(
     };
   }
   return switch (row) {
-    _Row.charger when on != null => changes.setCharger(on),
-    _Row.darkOrDocked when on != null => changes.setDarkOrDocked(on),
-    _Row.wifiOnly when on != null => changes.setWifiOnly(on),
     _Row.cores when number != null => changes.setCores(number),
     _Row.offAfter when number != null || action == _never =>
       changes.setOffAfter(number),

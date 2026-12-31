@@ -8,6 +8,24 @@ BuildSwitch now([Map<String, Object?> change = const {}]) =>
     BuildSwitch.parse({...LauncherHere.line, ...change});
 
 void main() {
+  test('the launcher can omit legacy flags and require Wi-Fi', () {
+    final options =
+        Map.of(LauncherHere.line['options']! as Map<String, Object?>)
+          ..remove('charger')
+          ..remove('dark_or_docked')
+          ..remove('wifi_only');
+    final waiting = now({
+      'options': options,
+      'wifi_now': null,
+      'reason': 'wifi-not-listed',
+      'accepts': false,
+    });
+    expect(
+      stateBody(waiting, (_) => ''),
+      startsWith('Connect to a listed Wi-Fi network.'),
+    );
+  });
+
   test('the line says the state', () {
     const off = {'set': 'off', 'accepts': false, 'reason': 'switched-off'};
     final finish = {
@@ -30,7 +48,7 @@ void main() {
         {'accepts': false, 'reason': 'battery-hot'},
         'On, waits for the battery to cool',
       ),
-      ({'accepts': false, 'reason': 'in-use'}, 'On, waits for a dark screen'),
+      ({'accepts': false, 'reason': 'in-use'}, 'On, waits for the launcher'),
       (
         {'accepts': false, 'reason': 'wifi-not-listed'},
         'On, waits for listed Wi-Fi',

@@ -153,7 +153,7 @@ final class LauncherHere {
 typedef Json = Map<String, Object?>;
 Never refuseChange(String why) => throw FormatException(why);
 
-/// The rules the tests need: the switch, the dock test, then `reason`.
+/// The rules the tests need: the switch, the heat test, then `reason`.
 Json judged(Json state) {
   if (state['set'] == 'off') {
     return {...state, 'accepts': false, 'reason': 'switched-off'};
@@ -168,9 +168,6 @@ Json judged(Json state) {
 
 Object? checked(String key, String value, int coresMax) {
   switch (key) {
-    case 'charger' || 'dark_or_docked' || 'wifi_only':
-      if (value != 'on' && value != 'off') refuseChange('use on or off');
-      return value == 'on';
     case 'wifi':
       return jsonDecode(value);
     case 'cores':

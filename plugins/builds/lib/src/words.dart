@@ -1,17 +1,20 @@
 import 'build_switch.dart';
 import 'launcher.dart';
 
+const heatTestNotice =
+    'This device must pass the heat test before builds start.';
+
 /// `1 build`, `2 builds`.
 String builds(int count) => count == 1 ? '1 build' : '$count builds';
 
 /// What an on switch waits for, after "On, ". The launcher's own words stand
 /// in for a reason that has none here.
 String waitsFor(BuildSwitch now) => switch (now.reason) {
-  'on-battery' => 'waits for the charger',
+  'on-battery' => 'waits for external power',
   'loses-charge' => 'waits for a stronger charger',
   'battery-empty' => 'waits for the battery to charge',
   'battery-hot' => 'waits for the battery to cool',
-  'in-use' => 'waits for a dark screen',
+  'in-use' => 'waits for the launcher',
   'wifi-not-listed' => 'waits for listed Wi-Fi',
   'disk' || 'disk-limit' => 'waits for disk space',
   'frozen' => 'everything here is paused',
@@ -20,7 +23,7 @@ String waitsFor(BuildSwitch now) => switch (now.reason) {
 
 /// The state on one line, under the tile's name and at the top of the page.
 String stateLine(BuildSwitch now) => switch (now) {
-  BuildSwitch(tested: false) => 'Needs its dock test',
+  BuildSwitch(tested: false) => 'Needs its heat test',
   BuildSwitch(on: false, running: > 0) =>
     now.options.atOff == AtOff.finish
         ? 'Off, finishes ${builds(now.running)}'
@@ -37,7 +40,7 @@ String stateLine(BuildSwitch now) => switch (now) {
 
 /// The panel's title: the state in a word or two.
 String stateTitle(BuildSwitch now) => switch (now) {
-  BuildSwitch(tested: false) => 'Needs its dock test',
+  BuildSwitch(tested: false) => 'Needs its heat test',
   BuildSwitch(on: false) => 'Off',
   BuildSwitch(running: > 0) => 'Building',
   BuildSwitch(accepts: true) => 'Ready for builds',
@@ -60,26 +63,23 @@ String stateBody(BuildSwitch now, String Function(DateTime at) time) => [
 ].join('\n');
 
 String _why(BuildSwitch now) => switch (now) {
-  BuildSwitch(tested: false) =>
-    'No build starts here until this device has passed its test on the dock.',
+  BuildSwitch(tested: false) => heatTestNotice,
   BuildSwitch(on: false) => 'No build starts here.',
   BuildSwitch(accepts: false) => switch (now.reason) {
-    'on-battery' => 'Builds start once it is on the charger.',
+    'on-battery' => 'Connect this device to external power.',
     'loses-charge' =>
       'It loses charge on this charger. Builds start on a stronger one.',
     'battery-empty' => 'Builds start once the battery has charged a little.',
     'battery-hot' => 'The battery is too hot. Builds go on once it has cooled.',
-    'in-use' => 'Builds start once the screen is dark or it is docked.',
+    'in-use' => 'The launcher is not accepting builds.',
     'wifi-not-listed' => switch (now.wifiNow) {
       final name? => '$name is not on the list of networks for builds.',
-      null => 'Builds start on a listed Wi-Fi network or a cable.',
+      null => 'Connect to a listed Wi-Fi network.',
     },
     'disk' || 'disk-limit' => 'There is too little disk space for a build.',
     'frozen' => 'Everything here is paused from the Queue page.',
     _ => _sentence(_own(now.text) ?? 'something speaks against it'),
   },
-  BuildSwitch(set: SwitchSet.on) =>
-    'It was switched on in the Queue page, without the rules.',
   _ => 'It takes builds from the queue.',
 };
 
