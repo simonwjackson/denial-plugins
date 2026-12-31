@@ -1,6 +1,6 @@
 # Every push and pull request.
 #
-# plugins: formats, analyzes and tests each plugin against Denial 0.7.4's SDK
+# plugins: formats, analyzes and tests each plugin against Denial's SDK
 # and framework (tools/denial-sdk says how it gets them). It does not compile
 # a release shell or run anything on Denial: Denial's own dart:ui additions
 # and the compositor are not there.

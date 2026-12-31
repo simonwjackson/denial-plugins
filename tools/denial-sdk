@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Checks the plugins in this collection against one Denial release.
+# Checks the plugins in this collection against the Denial SDK for Simon's
+# devices, on one Denial release's Flutter framework.
 #
 #   tools/denial-sdk setup DIR          fetch the SDK and a test Flutter into DIR
 #   tools/denial-sdk check DIR PLUGIN…  format, analyze and test each plugin
@@ -24,20 +25,14 @@ kit_sha256=81f609f293a903deca99e21debb1d389e3b7e45c5e2125f32db7693dc9512f7e
 flutter_version=3.50.3
 flutter_revision=493b58a7f990b9f69491a0116208c713946ece77
 engine_revision=95122026668d749d712dbdb069255e7385e5029f
-# ShellStatusMark, which no Denial release has yet: the SDK library from
-# denialwm/denial's main (6e786221, #474), added to the kit's
-# denial_flutter_sdk so silent_mode can be analyzed and tested.
-status_bar_url=https://raw.githubusercontent.com/denialwm/denial/6e786221e8f3beb95baacf7aac3337995ffccd79/packages/denial_flutter_sdk/lib/status_bar.dart
-status_bar_sha256=41980dacb549ddb22019edca6579151a30ba6027396dcc4b3c8e433a211f9ae1
-# ShellQuickTileDetail and ShellLiveSettingsPage, which no Denial release
-# has: SDK libraries from recompithecus/denial's local/quick-tile-detail
-# (a4e87309) and local/live-settings-page (fce810db), added to the kit's
-# denial_flutter_sdk so tailscale's panel and page can be analyzed and tested.
-quick_tile_detail_url=https://raw.githubusercontent.com/recompithecus/denial/a4e873098ebe61f341406bb90a28ae89a46b31ad/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
-quick_tile_detail_sha256=fee559a0f8a8258ca6225696374676174c41662d7f60330ca3f51f7fa3b0ec96
-live_settings_page_url=https://raw.githubusercontent.com/recompithecus/denial/fce810dbe5355153632bf43276ede935148c3287/packages/denial_flutter_sdk/lib/live_settings_page.dart
-live_settings_page_sha256=4e77067c699db087b1516dad1e6a5f5c6710b9d400caf6c18d2191d3519f96d1
-stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} status-bar ${status_bar_sha256} quick-tile-detail ${quick_tile_detail_sha256} live-settings-page ${live_settings_page_sha256}"
+# The SDK packages: recompithecus/denial's scratch/live-option-rows, the
+# commit made for Simon's devices. It has what no Denial release
+# has yet and these plugins use: ShellStatusMark (silent_mode),
+# ShellQuickTileDetail and ShellLiveSettingsPage (tailscale, builds), and
+# SettingsSwitch and SettingsChoice (builds). Git checks the commit's hash.
+sdk_repository=https://github.com/recompithecus/denial.git
+sdk_revision=5572c8ab697973849996fd983d0ff5437adf6157
+stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} sdk ${sdk_revision}"
 
 wrap=()
 if [ -n "${DENIAL_SDK_WRAP:-}" ]; then
@@ -89,25 +84,23 @@ overlay() {
   cp -R "$kit/flutter/bin/cache/pkg/sky_engine" "$flutter/bin/cache/pkg/sky_engine"
   cp "$kit/engine/out/denial_host_release/flutter_patched_sdk/platform_strong.dill" \
     "$flutter/bin/cache/artifacts/engine/common/flutter_patched_sdk/platform_strong.dill"
-  local status_bar=$kit/runtime/packages/denial_flutter_sdk/lib/status_bar.dart
-  if [ ! -e "$status_bar" ]; then
-    curl -fsSL -o "$status_bar" "$status_bar_url"
-    echo "$status_bar_sha256  $status_bar" | sha256sum -c --status ||
-      die "status_bar.dart: SHA-256 does not match"
-  fi
-  local detail=$kit/runtime/packages/denial_flutter_sdk/lib/quick_tile_detail.dart
-  if [ ! -e "$detail" ]; then
-    curl -fsSL -o "$detail" "$quick_tile_detail_url"
-    echo "$quick_tile_detail_sha256  $detail" | sha256sum -c --status ||
-      die "quick_tile_detail.dart: SHA-256 does not match"
-  fi
-  local live=$kit/runtime/packages/denial_flutter_sdk/lib/live_settings_page.dart
-  if [ ! -e "$live" ]; then
-    curl -fsSL -o "$live" "$live_settings_page_url"
-    echo "$live_settings_page_sha256  $live" | sha256sum -c --status ||
-      die "live_settings_page.dart: SHA-256 does not match"
-  fi
   chmod -R u+w "$flutter/packages" "$flutter/bin/cache/pkg"
+}
+
+# Puts the fork's SDK packages in the place of the kit's.
+fetch_sdk() {
+  local dir=$1 source=$1/sdk-source path
+  rm -rf "$source"
+  git init -q "$source"
+  git -C "$source" sparse-checkout set packages/denial_sdk packages/denial_flutter_sdk protocol/generated/dart
+  git -C "$source" -c protocol.version=2 fetch -q --depth 1 --filter=blob:none "$sdk_repository" "$sdk_revision"
+  git -C "$source" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  for path in packages/denial_sdk packages/denial_flutter_sdk protocol/generated/dart; do
+    rm -rf "${dir:?}/kit/runtime/$path"
+    mkdir -p "$dir/kit/runtime/$(dirname "$path")"
+    cp -R "$source/$path" "$dir/kit/runtime/$path"
+  done
+  rm -rf "$source"
 }
 
 setup() {
@@ -123,8 +116,9 @@ setup() {
   fetch_kit "$dir"
   fetch_flutter "$dir"
   overlay "$dir"
+  fetch_sdk "$dir"
   echo "$stamp" >"$dir/stamp"
-  echo "denial-sdk: $dir is ready (Denial ${denial_version}, Flutter ${flutter_version})"
+  echo "denial-sdk: $dir is ready (Denial SDK ${sdk_revision:0:8}, Flutter ${flutter_version})"
 }
 
 # pubspec_overrides.yaml is ignored by Git. One this script wrote starts with
