@@ -20,6 +20,9 @@
     quickTiles = [ "DarkModeTile()" ];
     settingsPages = [ "DarkModeSettings()" ];
   };
+  extra_dim = {
+    brightnessMapping = [ "ExtraDimMapping()" ];
+  };
   power = {
     quickTiles = [ "PowerTile()" ];
     statusMarks = [ "SilentModeMark()" ];

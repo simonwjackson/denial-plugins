@@ -25,7 +25,14 @@ jobs:
           # A previous cache can save the download. Setup checks the archive hash.
           restore-keys: denial-sdk-
       - run: tools/denial-sdk setup ~/.cache/denial-sdk
-      - run: tools/denial-sdk check ~/.cache/denial-sdk plugins/*/
+      # Extra dim needs ShellBrightnessMapping and appearance.extraDim.
+      # Its README gives the check with a matching SDK checkout.
+      - run: |
+          plugins=()
+          for plugin in plugins/*/; do
+            [[ $plugin == plugins/extra_dim/ ]] || plugins+=("$plugin")
+          done
+          tools/denial-sdk check ~/.cache/denial-sdk "${plugins[@]}"
 
   flake:
     runs-on: ubuntu-latest

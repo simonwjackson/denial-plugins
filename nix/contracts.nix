@@ -7,6 +7,7 @@
   launcherSources = "package:denial_flutter_sdk/launcher.dart#ShellLauncherSource";
   dashboardCards = "package:denial_flutter_sdk/dashboard.dart#ShellDashboardCard";
   quickTiles = "package:denial_flutter_sdk/dashboard.dart#ShellQuickTile";
+  brightnessMapping = "package:denial_flutter_sdk/brightness.dart#ShellBrightnessMapping";
   lockWidgets = "package:denial_flutter_sdk/lock_screen.dart#ShellLockWidget";
   # Not in a Denial release yet: denialwm/denial main since 6e786221 (#474).
   statusMarks = "package:denial_flutter_sdk/status_bar.dart#ShellStatusMark";

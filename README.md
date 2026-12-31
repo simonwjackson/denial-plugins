@@ -42,6 +42,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | --- | --- |
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
 | 🧪 | [Dark mode](plugins/dark_mode): a tile that switches the dark and light look, and a sunset-to-sunrise schedule; the schedule needs the `denial-dark-mode` service (flake module `nixosModules.dark-mode`) |
+| 🧪 | [Extra dim](plugins/extra_dim): drag below the minimum backlight level to dim the picture. Requires `ShellBrightnessMapping` and `appearance.extraDim`. |
 | 🧪 | [Power](plugins/power): five levels with CPU and GPU limits and a separate Silent switch on phones with fan control |
 | 🧪 | [Tailscale](plugins/tailscale): a tile that connects and disconnects Tailscale, a hold panel that picks the exit node, and a read-only page in Settings; needs a Denial with `ShellQuickTileDetail` and `ShellLiveSettingsPage` |
 | 🧪 | [Builds](plugins/builds): a tile that switches this device on or off as a build machine, a hold panel that says why nothing starts, and a page in Settings with its rules; needs the build launcher `forgerie-launch` and a Denial with `SettingsSwitch` |
