@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/denial-sdk
-          key: denial-sdk-${{ hashFiles('tools/denial-sdk', 'tools/fleet-sdk.patch') }}
+          key: denial-sdk-${{ hashFiles('tools/denial-sdk') }}
           # A previous cache can save the download. Setup checks the archive hash.
           restore-keys: denial-sdk-
       - run: tools/denial-sdk setup ~/.cache/denial-sdk

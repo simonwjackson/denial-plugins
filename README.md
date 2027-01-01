@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/simonwjackson/denial-plugins/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/simonwjackson/denial-plugins/check.yml?branch=main&label=check" alt="check"></a>
-  <img src="https://img.shields.io/badge/Denial-0.7.4-444" alt="Denial 0.7.4">
+  <img src="https://img.shields.io/badge/Denial-0.7.15-444" alt="Denial 0.7.15">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-444" alt="MIT"></a>
 </p>
 
@@ -43,7 +43,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 | ✅ | [Caffeine](plugins/caffeine): a quick-settings tile that keeps the screen on |
 | 🧪 | [Dark mode](plugins/dark_mode): a tile that switches the dark and light look, and a sunset-to-sunrise schedule; the schedule needs the `denial-dark-mode` service (flake module `nixosModules.dark-mode`) |
 | 🧪 | [Power](plugins/power): five levels with CPU and GPU limits and a separate Silent switch on phones with fan control |
-| 🧪 | [Tailscale](plugins/tailscale): a tile that connects and disconnects Tailscale, a hold panel that picks the exit node, and a read-only page in Settings; needs a Denial with `ShellQuickTileDetail` and `ShellLiveSettingsPage` |
+| 🧪 | [Tailscale](plugins/tailscale): a tile that connects and disconnects Tailscale, a hold panel that picks the exit node, and a read-only page in Settings; needs a Denial from 0.7.15 with `ShellQuickTileDetail` and `ShellLiveSettingsPage` |
 | 🧪 | [Builds](plugins/builds): a tile that switches this device on or off as a build machine, a hold panel that says why nothing starts, and a page in Settings with its rules; needs the build launcher `forgerie-launch` and a Denial with `SettingsSwitch` |
 | 🧪 | Caffeine turns off when the phone locks: tested, not yet tried on the phone |
 
@@ -57,7 +57,7 @@ localPlugins = [ denial-plugins.lib.localPlugins.caffeine ];
 
 ## Notes
 
-- Tests run on Denial 0.7.4's Flutter framework (3.50.3) with the SDK named below. A new Denial needs new pins in `tools/denial-sdk`.
-- `tools/denial-sdk` downloads the [official 0.7.4 kit](https://github.com/denialwm/denial/releases/tag/v0.7.4) and checks its SHA-256. It uses the SDK from [recompithecus/denial at e2eaad48](https://github.com/recompithecus/denial/commit/e2eaad48e67e1144672c5bad2bb119e058b01589) plus [the fleet SDK patch](tools/fleet-sdk.patch). This adds `ShellQuickTileRange` and `ShellQuickTilePanel` while keeping Detail and Tint. Setup checks the patched package against the Git tree from `04d6256d`.
+- Tests run on Denial 0.7.15's Flutter framework (3.50.3) with the SDK of the fleet's Denial. A new Denial needs new pins in `tools/denial-sdk`.
+- `tools/denial-sdk` downloads the [official 0.7.15 kit](https://github.com/denialwm/denial/releases/tag/v0.7.15), checks its SHA-256 and puts in the SDK from the [recompithecus/denial](https://github.com/recompithecus/denial) commit that the devices run.
 - CI tests on public Flutter with Denial's framework put in. It does not build a shell.
 - MIT. A shell built with these plugins also holds Denial, which is GPL-3.0.

@@ -19,25 +19,17 @@
 # runs the Flutter tools (for example steam-run on NixOS).
 set -euo pipefail
 
-denial_version=0.7.4
+denial_version=0.7.15
 kit_url=https://github.com/denialwm/denial/releases/download/v${denial_version}/denial-plugin-manager-${denial_version}-1-x86_64.pkg.tar.zst
-kit_sha256=81f609f293a903deca99e21debb1d389e3b7e45c5e2125f32db7693dc9512f7e
+kit_sha256=9e310ff39aab6da3f924eb36dafc9399cfa4f83406b5e9c3bc3ef0d82f3f0ada
 flutter_version=3.50.3
 flutter_revision=493b58a7f990b9f69491a0116208c713946ece77
 engine_revision=95122026668d749d712dbdb069255e7385e5029f
-# The fleet commit is not published. Reproduce only its SDK change on
-# the published base and check the result against the fleet's Git tree.
+# The commit that mountainous builds Denial from: its denial-source input.
+# Empty until the fork's first integration on 0.7.15 is out.
 sdk_repository=https://github.com/recompithecus/denial.git
-sdk_revision=e2eaad48e67e1144672c5bad2bb119e058b01589
-sdk_patch=$(cd "$(dirname "$0")" && pwd)/fleet-sdk.patch
-sdk_patch_sha256=a6045c9764bfb0f848bedbedd671024d80e64c8a133e0f2210e030e094be3bf1
-[ "$(sha256sum <"$sdk_patch" | cut -d' ' -f1)" = "$sdk_patch_sha256" ] || {
-  echo "denial-sdk: fleet-sdk.patch SHA-256 does not match" >&2
-  exit 1
-}
-# 04d6256d628da820d5b969eb116947c5b7da37b4:packages/denial_flutter_sdk
-sdk_tree=1fe1c185cd7aeeb3e4a38b3904cb8b351c48fd98
-stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} sdk ${sdk_revision} ${sdk_patch_sha256} ${sdk_tree}"
+sdk_revision=
+stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} sdk ${sdk_revision}"
 
 wrap=()
 if [ -n "${DENIAL_SDK_WRAP:-}" ]; then
@@ -101,9 +93,6 @@ fetch_sdk() {
   git -C "$source" remote add origin "$sdk_repository"
   git -C "$source" -c protocol.version=2 fetch -q --depth 1 --filter=blob:none origin "$sdk_revision"
   git -C "$source" -c advice.detachedHead=false checkout -q "$sdk_revision"
-  git -C "$source" apply --index "$sdk_patch"
-  [ "$(git -C "$source" write-tree --prefix=packages/denial_flutter_sdk/)" = "$sdk_tree" ] ||
-    die "patched denial_flutter_sdk does not match the fleet tree"
   for path in packages/denial_sdk packages/denial_flutter_sdk protocol/generated/dart; do
     rm -rf "${dir:?}/kit/runtime/$path"
     mkdir -p "$dir/kit/runtime/$(dirname "$path")"
@@ -115,6 +104,7 @@ fetch_sdk() {
 setup() {
   local dir
   [ $# -eq 1 ] || die "usage: denial-sdk setup DIR"
+  [ -n "$sdk_revision" ] || die "sdk_revision is not set"
   mkdir -p "$1"
   dir=$(cd "$1" && pwd)
   if [ "$(cat "$dir/stamp" 2>/dev/null)" = "$stamp" ]; then
