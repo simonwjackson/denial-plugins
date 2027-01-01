@@ -1,14 +1,24 @@
 import 'dart:async';
 
+import 'package:denial_flutter_sdk/shell_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fan_mode.dart';
 import 'limits.dart';
+import 'panel_theme.dart';
 import 'power_bus.dart';
 
-class PowerPanel extends ConsumerWidget {
+class PowerPanel extends StatelessWidget {
   const PowerPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const ShellPanelTheme(child: _PowerControls());
+}
+
+class _PowerControls extends ConsumerWidget {
+  const _PowerControls();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -17,108 +27,112 @@ class PowerPanel extends ConsumerWidget {
     final fan = ref.watch(fanModeProvider);
     final actual = power.actual;
     final limits = power.limits;
-    return Material(
-      color: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          if (fan is FanModeSilent ||
-              fan is FanModeNormal ||
-              fan is FanModeSwitching)
-            _Group([
-              _line(
-                'Silent',
-                Switch(
-                  value: isSilent(fan),
-                  onChanged: fan is FanModeSwitching
-                      ? null
-                      : (_) => unawaited(
-                          ref.read(fanModeProvider.notifier).toggle(),
-                        ),
-                ),
+    final space = context.shellTheme.space(ShellDensity.of(context));
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: space.gapGroup,
+      children: [
+        if (fan is FanModeSilent ||
+            fan is FanModeNormal ||
+            fan is FanModeSwitching)
+          _Group([
+            _line(
+              'Silent',
+              Switch(
+                value: isSilent(fan),
+                onChanged: fan is FanModeSwitching
+                    ? null
+                    : (_) => unawaited(
+                        ref.read(fanModeProvider.notifier).toggle(),
+                      ),
               ),
-            ]),
+            ),
+          ]),
+        if (power.failed)
+          Text(
+            actual == null
+                ? 'Power is unavailable.'
+                : 'Power did not change. Check the ceilings below.',
+          ),
+        if (actual == null || limits == null) ...[
           if (power.failed)
-            Text(
-              actual == null
-                  ? 'Power is unavailable.'
-                  : 'Power did not change. Check the ceilings below.',
+            TextButton(
+              onPressed: controller.refresh,
+              child: const Text('Try again'),
+            )
+          else
+            const Center(child: CircularProgressIndicator()),
+        ] else ...[
+          Text(
+            'Set the low and high ends of the slider for each speed range.',
+            style: small,
+          ),
+          for (final graphics in [false, true])
+            _Bounds(
+              graphics: graphics,
+              limits: limits,
+              onChanged: power.resetting ? null : controller.apply,
             ),
-          if (actual == null || limits == null) ...[
-            if (power.failed)
-              TextButton(
-                onPressed: controller.refresh,
-                child: const Text('Try again'),
-              )
-            else
-              const Center(child: CircularProgressIndicator()),
-          ] else ...[
-            const Text(
-              'Set the low and high ends of the slider for each speed range.',
-            ),
-            for (final graphics in [false, true])
-              _Bounds(
-                graphics: graphics,
-                limits: limits,
-                onChanged: power.resetting ? null : controller.apply,
-              ),
-            _Group([
-              _line('Power', Text('${limits.step + 1} of ${positions.length}')),
-              LayoutBuilder(
-                builder: (context, size) {
-                  final width =
-                      (size.maxWidth - 6 * (positions.length - 1)) /
-                      positions.length;
-                  final colors = Theme.of(context).colorScheme;
-                  return Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i < positions.length; i++)
-                        Semantics(
-                          selected: i == limits.step,
-                          child: SizedBox(
-                            width: width.clamp(48, double.infinity),
-                            child: FilledButton(
-                              style: FilledButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                backgroundColor: i == limits.step
-                                    ? colors.onSurface
-                                    : colors.surfaceContainerHighest,
-                                foregroundColor: i == limits.step
-                                    ? colors.surface
-                                    : colors.onSurface,
-                              ),
-                              onPressed: power.resetting
-                                  ? null
-                                  : () => controller.apply(limits.at(i)),
-                              child: Text('${i + 1}'),
+          _Group([
+            _line('Power', Text('${limits.step + 1} of ${positions.length}')),
+            LayoutBuilder(
+              builder: (context, size) {
+                final width =
+                    (size.maxWidth - 6 * (positions.length - 1)) /
+                    positions.length;
+                final theme = context.shellTheme;
+                final ink = theme.colors.panelText;
+                final ground = theme.colors.panelBackground.withValues(
+                  alpha: 1,
+                );
+                return Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (var i = 0; i < positions.length; i++)
+                      Semantics(
+                        selected: i == limits.step,
+                        child: SizedBox(
+                          width: width.clamp(48, double.infinity),
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: i == limits.step
+                                  ? ink
+                                  : theme.surface(ShellSurfaceTier.tier2),
+                              foregroundColor: i == limits.step
+                                  ? theme.inkOn(ground, [ink])
+                                  : ink,
                             ),
+                            onPressed: power.resetting
+                                ? null
+                                : () => controller.apply(limits.at(i)),
+                            child: Text('${i + 1}'),
                           ),
                         ),
-                    ],
-                  );
-                },
-              ),
-              const Text('Ceilings at this level'),
-              for (final domain in actual.domains)
-                _line(
-                  domain.label,
-                  Text(
-                    '${domain.frequency}${domain.outside(actual.limits) ? ' *' : ''}',
-                  ),
-                ),
-              if (actual.domains.any((d) => d.outside(actual.limits)))
-                const Text('* No step fits. Showing the nearest one.'),
-            ]),
-            FilledButton.tonal(
-              onPressed: power.resetting ? null : controller.reset,
-              child: const Text('Restore defaults'),
+                      ),
+                  ],
+                );
+              },
             ),
-          ],
+            Text('Ceilings at this level', style: small),
+            for (final domain in actual.domains)
+              _line(
+                domain.label,
+                Text(
+                  '${domain.frequency}${domain.outside(actual.limits) ? ' *' : ''}',
+                ),
+              ),
+            if (actual.domains.any((d) => d.outside(actual.limits)))
+              Text('* No step fits. Showing the nearest one.', style: small),
+          ]),
+          FilledButton.tonal(
+            onPressed: power.resetting ? null : controller.reset,
+            child: const Text('Restore defaults'),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -134,18 +148,23 @@ class _Group extends StatelessWidget {
   const _Group(this.children);
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    borderRadius: BorderRadius.circular(20),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        spacing: 11,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+  Widget build(BuildContext context) {
+    final theme = context.shellTheme;
+    final space = theme.space(ShellDensity.of(context));
+    return Material(
+      color: theme.surface(ShellSurfaceTier.tier1),
+      // The card radius that Denial rounds the panel around.
+      borderRadius: theme.borderRadius(20),
+      child: Padding(
+        padding: EdgeInsets.all(space.sm),
+        child: Column(
+          spacing: space.s,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Bounds extends StatelessWidget {
