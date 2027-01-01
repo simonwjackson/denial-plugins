@@ -33,10 +33,15 @@ final class Ceiling {
   Ceiling(Map<String, dynamic> json)
     : id = json['id'] as String,
       current = json['current'] as int,
+      waiting = json['waiting'] == true,
       cpus = (json['cpus'] as List?)?.cast<int>() ?? const [],
       steps = (json['steps'] as List).cast<int>();
   final String id;
   final int current;
+
+  /// The device is too warm for the chosen ceiling yet; Power sets it as soon
+  /// as it can. Older services do not say.
+  final bool waiting;
   final List<int> cpus;
   final List<int> steps;
 
@@ -53,7 +58,11 @@ final class Ceiling {
 
   String get frequency =>
       '${current % 1000 == 0 ? current ~/ 1000 : current / 1000} MHz';
+
+  /// No step fits the range. A ceiling that waits is not the chosen one, so
+  /// it says nothing about the range.
   bool outside(Limits limits) {
+    if (waiting) return false;
     final bounds = id == 'gpu' ? limits.gpu : limits.cpu;
     final span = steps.last - steps.first;
     final offset = (current - steps.first) * 100;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dbus/dbus.dart';
+import 'package:denial_flutter_sdk/shell_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ class _Power extends DBusObject {
   _Power() : super(powerPath);
   List<int> values = [75, 5, 95, 20, 80];
   bool refuse = false;
+  bool waiting = false;
   String get message => jsonEncode({
     'level': values[0],
     'cpuLow': values[1],
@@ -25,6 +27,7 @@ class _Power extends DBusObject {
       {
         'id': 'policy0',
         'current': 537600,
+        if (waiting) 'waiting': true,
         'steps': [384000, 537600, 691200],
         'cpus': [0, 1, 2],
       },
@@ -53,6 +56,20 @@ class _Power extends DBusObject {
 }
 
 void main() {
+  test('a ceiling that waits changes neither the step nor the note', () {
+    final service = _Power()
+      ..values = [25, 60, 100, 0, 100]
+      ..waiting = true;
+    final waits = Snapshot.parse(service.message);
+    expect(waits.limits.step, 1);
+    expect(waits.domains.first.waiting, isTrue);
+    expect(waits.domains.last.waiting, isFalse);
+    expect(waits.domains.any((d) => d.outside(waits.limits)), isFalse);
+    service.waiting = false;
+    final settled = Snapshot.parse(service.message);
+    expect(settled.domains.first.outside(settled.limits), isTrue);
+  });
+
   test('crossing a bound moves its partner but not the other domain', () {
     const limits = Limits(75, (low: 0, high: 60), (low: 20, high: 90));
     expect(limits.adjust(graphics: false, low: true, value: 73).arguments, [
@@ -95,6 +112,7 @@ void main() {
       });
       const tile = PowerTile();
       late WidgetRef host;
+      IconData? icon;
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -104,6 +122,7 @@ void main() {
                 child: Consumer(
                   builder: (context, ref, _) {
                     host = ref;
+                    icon = tile.watch(context, ref).icon;
                     return Column(
                       children: [
                         Text('step ${tile.watchStep(ref)}'),
@@ -141,6 +160,9 @@ void main() {
         shows('CPU 0–2') && shows('537.6 MHz') && shows('600 MHz'),
         isTrue,
       );
+      // The name that a theme draws its gauge under.
+      expect(ShellIconMeanings.of(icon!)?.meaning, 'power-performance');
+      service.waiting = true;
       for (var i = 0; i < 5; i++) {
         tile.setStep(host, i);
         await settle(
@@ -148,7 +170,10 @@ void main() {
               service.values.first == i * 25 &&
               container.read(powerProvider).pending == null,
         );
+        expect(container.read(powerProvider).limits?.step, i);
+        expect(container.read(powerProvider).failed, isFalse);
       }
+      service.waiting = false;
       final sliders = tester.widgetList<Slider>(find.byType(Slider)).toList();
       sliders.first.onChanged!(31);
       await tester.pump();

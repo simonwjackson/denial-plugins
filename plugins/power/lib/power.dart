@@ -38,7 +38,7 @@ final class PowerTile
     final power = ref.watch(powerProvider);
     final step = power.limits?.step;
     return QuickTileState(
-      icon: Icons.bolt_rounded,
+      icon: Icons.speed_rounded,
       title: 'Power',
       subtitle: step == null ? null : '${step + 1} of $stepCount',
       enabled: !power.resetting,

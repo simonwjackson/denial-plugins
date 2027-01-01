@@ -1,6 +1,6 @@
 # Power
 
-Tap or drag the bolt in quick settings to pick a level from 1 to 5. Hold
+Tap or drag the gauge in quick settings to pick a level from 1 to 5. Hold
 it to change the CPU and GPU ranges and see the current ceilings in MHz.
 Restore defaults asks the service to release the limits.
 
