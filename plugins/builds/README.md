@@ -7,9 +7,10 @@ page shows the same switch.
 
 Tap the tile to switch. On means on by the rules: a build comes here when
 nothing speaks against it. The tile is lit while it is on, and its glyph has
-the accent only while a build may start or runs. Quick settings draws no words
-on a tile; a screen reader hears the state, such as *On, waits for external
-power*.
+the accent only while a build may start or runs. While it is on and no build
+may start, the tile has a warning mark. Quick settings draws no words on a
+tile; a screen reader hears the state, such as *On, waits for external power,
+Takes no builds now*.
 
 Hold the tile for the panel. It says how the device stands and why, how many
 builds run here, and when it switches off by itself.
@@ -39,11 +40,12 @@ A battery that is too hot always pauses builds. That is no option.
 - **A running `forgerie-launch` with switch support**. Builds connects to
   `$HOME/.local/state/forgerie-launch/socket`. Set `FORGERIE_LAUNCH_DIR`
   in both environments to use another directory.
-- **A Denial with `SettingsChoice`** (live rows whose
-  value the plugin keeps), `ShellLiveSettingsPage` and
-  `ShellQuickTileDetail`. No Denial release has them: they are branches of
+- **A Denial from 0.7.15 with `SettingsChoice`** (live rows whose
+  value the plugin keeps), `ShellLiveSettingsPage`, `ShellQuickTileDetail`
+  and `QuickTileStatus`. No Denial release has them: they are branches of
   [recompithecus/denial](https://github.com/recompithecus/denial), the first
-  two `local/live-option-rows`.
+  two `local/live-option-rows`, the others `local/quick-tile-detail` and
+  `local/quick-tile-status`.
 - **A Settings that draws those rows**: `local/live-option-rows` of
   [recompithecus/nutus](https://github.com/recompithecus/nutus). An older one
   that knows plugin buttons shows each choice as a button that

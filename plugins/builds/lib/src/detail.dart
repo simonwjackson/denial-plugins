@@ -16,7 +16,6 @@ QuickTileDetail buildsDetail(
   LauncherAnswer? problem,
   String Function(DateTime at) time,
 ) => QuickTileDetail(
-  title: buildsName,
   settingsPageId: buildsSettingsPageId,
   loading: launcher is LauncherAsked,
   message: switch (launcher) {

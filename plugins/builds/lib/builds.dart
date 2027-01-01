@@ -25,7 +25,7 @@ import 'src/words.dart';
 
 /// Tap: on, by the rules, or off. Hold: how this device stands.
 @Provides(ShellQuickTile)
-final class BuildsTile implements ShellQuickTile, ShellQuickTileDetail {
+final class BuildsTile with ShellQuickTileDetail implements ShellQuickTile {
   const BuildsTile();
 
   @override
@@ -65,12 +65,20 @@ final class BuildsTile implements ShellQuickTile, ShellQuickTileDetail {
           QuickTileTint.plain,
         _ => QuickTileTint.none,
       },
+      status: switch (launcher) {
+        LauncherKnown(:final now) when now.on && now.tested && !now.accepts =>
+          const QuickTileStatus.warning(noBuildsNow),
+        _ => null,
+      },
     );
   }
 
   @override
   void activate(WidgetRef ref) =>
       unawaited(ref.read(switchChangesProvider.notifier).toggle());
+
+  @override
+  String panelTitle(BuildContext context) => buildsName;
 
   @override
   QuickTileDetail watchDetail(BuildContext context, WidgetRef ref) {

@@ -35,6 +35,8 @@ final class Host extends ConsumerWidget {
           Text('line: ${state.subtitle}'),
           Text(state.active ? 'lit' : 'unlit'),
           Text(state.busy ? 'busy' : 'idle'),
+          if (state.status case final status?)
+            Text('${status.isWarning ? 'warning' : 'info'}: ${status.label}'),
           Text('panel: ${detail.message?.title}'),
           Text('why: ${detail.message?.body}'),
           for (final row in page.watchRows(context, ref)) Text(written(row)),

@@ -12,7 +12,6 @@ QuickTileDetail tailscaleDetail(TailscaleState state) {
   final message = _message(state);
   if (tailnet == null || !tailnet.running) {
     return QuickTileDetail(
-      title: 'Tailscale',
       settingsPageId: tailscaleSettingsPageId,
       loading: state.loading,
       message: message,
@@ -20,7 +19,6 @@ QuickTileDetail tailscaleDetail(TailscaleState state) {
   }
   final chosen = tailnet.exitNodeId;
   return QuickTileDetail(
-    title: 'Tailscale',
     settingsPageId: tailscaleSettingsPageId,
     message:
         message ??

@@ -4,6 +4,10 @@ import 'launcher.dart';
 const heatTestNotice =
     'This device must pass the heat test before builds start.';
 
+/// The tile's mark while it is on and no build may start; its subtitle says
+/// what it waits for.
+const noBuildsNow = 'Takes no builds now';
+
 /// `1 build`, `2 builds`.
 String builds(int count) => count == 1 ? '1 build' : '$count builds';
 

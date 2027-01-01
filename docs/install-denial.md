@@ -2,7 +2,7 @@
 
 Denial's Plugin Manager installs a plugin from this repository by its Git URL
 and its folder. It compiles the plugin into your shell with the SDK of your
-Denial; you set up nothing else. The plugins target Denial 0.7.4.
+Denial; you set up nothing else. The plugins target Denial 0.7.15.
 
 ## With the Plugins app
 

@@ -25,7 +25,7 @@ const tailscaleIcon = Icons.vpn_lock_rounded;
 
 /// Tap: connect or disconnect. Hold: the exit node panel.
 @Provides(ShellQuickTile)
-final class TailscaleTile implements ShellQuickTile, ShellQuickTileDetail {
+final class TailscaleTile with ShellQuickTileDetail implements ShellQuickTile {
   const TailscaleTile();
 
   @override
@@ -65,6 +65,9 @@ final class TailscaleTile implements ShellQuickTile, ShellQuickTileDetail {
   void activate(WidgetRef ref) {
     unawaited(ref.read(tailscaleChangesProvider.notifier).toggle());
   }
+
+  @override
+  String panelTitle(BuildContext context) => 'Tailscale';
 
   @override
   QuickTileDetail watchDetail(BuildContext context, WidgetRef ref) =>

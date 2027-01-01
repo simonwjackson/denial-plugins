@@ -12,6 +12,7 @@ void main() {
     await scene.tap();
     await scene.until(() => scene.reads('Off'));
     expect(scene.shows('unlit'), isTrue);
+    expect(find.textContaining('warning: '), findsNothing);
     expect(scene.here.state['set'], 'off');
 
     await scene.tap();
@@ -56,12 +57,17 @@ void main() {
     });
     await scene.until(() => scene.reads('On, waits for external power'));
     expect(scene.shows('lit'), isTrue);
+    expect(scene.shows('warning: Takes no builds now'), isTrue);
 
     scene.here.change({
       'reason': 'moon-is-full',
       'text': 'asama takes no builds now: the moon is full',
     });
     await scene.until(() => scene.reads('On, the moon is full'));
+
+    scene.here.change({'accepts': true, 'reason': '', 'text': ''});
+    await scene.until(() => scene.reads('Ready'));
+    expect(find.textContaining('warning: '), findsNothing);
     await scene.close();
   });
 
@@ -125,6 +131,7 @@ void main() {
     });
     await scene.until(() => scene.reads('Needs its heat test'));
     expect(scene.shows('unlit'), isTrue);
+    expect(find.textContaining('warning: '), findsNothing);
     await scene.tap();
     await tester.pump();
     expect(scene.pending, isFalse);
