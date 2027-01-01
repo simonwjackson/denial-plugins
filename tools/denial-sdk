@@ -26,9 +26,9 @@ flutter_version=3.50.3
 flutter_revision=493b58a7f990b9f69491a0116208c713946ece77
 engine_revision=95122026668d749d712dbdb069255e7385e5029f
 # The commit that mountainous builds Denial from: its denial-source input.
-# Empty until the fork's first integration on 0.7.15 is out.
+# Here recompithecus/denial integration/2027-01-01-781312c1cee4.
 sdk_repository=https://github.com/recompithecus/denial.git
-sdk_revision=
+sdk_revision=781312c1cee4f102ca4a42e60d3f1907acca7ecd
 stamp="denial ${denial_version} ${kit_sha256} flutter ${flutter_revision} sdk ${sdk_revision}"
 
 wrap=()
